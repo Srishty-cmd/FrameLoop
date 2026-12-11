@@ -81,6 +81,14 @@ npm run dev      # starts backend :5000, users :3000, admin :3001 together
 Each app also runs alone: `npm run dev -w backend`, `-w users`, `-w admin`.
 Check `http://localhost:5000/health` (liveness) and `http://localhost:5000/ready` (database + Supabase reachability).
 
+## Verifying your setup
+
+1. `npm run db:status` shows migrations applied; `curl localhost:5000/ready` must show `database: "up"` and `supabaseAuth: "up"`.
+2. Register in the customer app (http://localhost:3000/register), then provision an admin and sign in at http://localhost:3001.
+3. Storage: after running `backend/supabase/storage.sql`, check in Supabase **Storage** that `prescriptions` is _private_ and the others are public, and in **SQL** that this returns **0 rows**: `select * from pg_policies where schemaname='storage' and tablename='objects';`
+4. Optional database tests against a throwaway Postgres (needs `auth.users` and `anon`/`authenticated` roles, which Supabase has): `TEST_DATABASE_URL=postgresql://... npm run test -w backend`.
+5. Optional browser auth tests against your running backend: `E2E_AUTH=1 E2E_ADMIN_EMAIL=... E2E_ADMIN_PASSWORD=... PW_CHANNEL=msedge npm run test:e2e`.
+
 ## Commands
 
 | Command                                            | Purpose                                                                                            |
