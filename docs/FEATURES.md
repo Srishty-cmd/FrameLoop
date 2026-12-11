@@ -32,7 +32,7 @@ Priority: **P0** = MVP must, **P1** = should (if time), **P2** = stretch.
 | `/dashboard/profile`                            | Profile, addresses                           | P0  |
 | `/cart`, `/checkout`, `/orders/[id]`            | Purchase flow (simulated payment)            | P0  |
 
-### Admin (`/admin/*`, admin role only)
+### Admin (separate app `admin/` on port 3001; paths below are relative to that app, shown with the historical `/admin` prefix; admin role only, API under `/api/v1/admin/*`)
 
 | Route              | Purpose                                    | Pri |
 | ------------------ | ------------------------------------------ | --- |
@@ -51,16 +51,18 @@ Utility: `404`, `403`, error boundary, loading skeletons.
 
 ### F1 Auth & profile (P0)
 
+> Phase 1 note: authentication is mediated by the Express API (httpOnly cookies); `profiles` rows are created by the API on registration/first login (not a DB trigger); admins are provisioned by CLI only.
+
 - Supabase Auth email/password; email verification on; Google OAuth P1.
 - `profiles` row auto-created by trigger; role default `customer`.
 - Admin promoted by DB seed/SQL only — never via UI.
-- **Done when:** guest hitting `/dashboard` redirects to login; customer hitting `/admin` gets 403.
+- **Done when:** guest hitting `/dashboard` redirects to login; customer calling `/api/v1/admin/*` gets 403, and the admin app only accepts admin sign-ins (Phase 1: implemented).
 
 ### F2 Listings (P0)
 
 - Fields: category, title, brand, model, frame material/shape/colour/size (lens width–bridge–temple), condition grade (A/B/C/D), price (INR), original price (optional), mode (`sale` | `exchange` | `donation`), city/state, 1–6 images (≤5 MB, jpeg/png/webp).
 - Prescription fields (only for prescription categories): per-eye sph/cyl/axis/add, PD, lens type, lens coating; **seller-declared** badge.
-- Lifecycle: `draft → pending_review → published → reserved → sold/exchanged/donated`; `rejected`, `removed`.
+- Lifecycle: `draft → pending_review → published → reserved → closed` (closed = sold, exchanged or donated, recorded as a passport event); `rejected`, `removed`.
 - Auto-publish vs. moderation: all listings go to `pending_review` (admin approves). Seeded demo data pre-approved.
 - **Done when:** seller creates, edits, submits; admin approves; listing appears in browse; sold listing leaves browse.
 

@@ -4,42 +4,52 @@ FrameLoop: AI-powered circular eyewear marketplace for India. Read `docs/` befor
 
 ## Status
 
-Phase 0 (docs only). Do **not** implement features, install dependencies or create external services unless the user has explicitly started the corresponding phase.
+Phase 1 (foundation) is implemented. Work only on the phase the user has explicitly started. Do not start the next phase on your own.
+
+## Repository layout
+
+One repo, npm workspaces: `backend/` (Express API, port 5000), `users/` (Next.js customer app + dashboard, port 3000), `admin/` (React + Vite admin app, port 3001), `docs/`, `e2e/`. Do **not** create separate seller/buyer/donor/exchange apps: all customer activity lives in `users/` under one account.
 
 ## Stack
 
-Next.js App Router, TypeScript (strict), Tailwind, shadcn/ui, Supabase (Postgres, Auth, Storage), Zod, Vitest, Playwright. Modular monolith. No microservices.
+Backend: Node, Express 5, TypeScript (strict), Prisma 7 + Supabase Postgres, Supabase Auth/Storage, Zod. Customer app: Next.js App Router, Tailwind 4, shadcn-style components, Framer Motion. Admin: React, Vite, React Router, Tailwind 4. Tests: Vitest, Supertest, Playwright. Modular monolith; no microservices, Redis or extra infrastructure without a demonstrated need.
 
 ## Rules
 
-1. **Scope discipline.** Work only on the current phase in `docs/ROADMAP.md`. Ask before adding features, libraries or services.
-2. **Roles:** exactly Guest, Customer, Admin. No seller role/dashboard. Admin is promoted by SQL only.
-3. **Authorization in three layers:** middleware (UX), service guards (`requireUser/requireAdmin` + ownership), Postgres RLS (authoritative). Never trust client-supplied role/user id.
-4. **Validate everything** with Zod at the boundary, including AI output.
-5. **AI boundaries:** AI may extract document data and draft listing text. It must never certify lens power, medical suitability, UV protection or brand authenticity. Matching is deterministic TypeScript, no AI, no I/O. Keep AI behind `src/server/ai` gateway; no provider SDK imports elsewhere.
-6. **Sensitive data:** prescriptions are private (private bucket, owner-only RLS). Never log prescription content or AI prompt/response bodies. Use synthetic data only.
-7. **Secrets:** never commit `.env*` (except `.env.example`). Service-role and AI keys are server-only (`import "server-only"`).
-8. **Payments are simulated.** No card fields, no real payment SDKs.
-9. **DB changes** only via migration files in `supabase/migrations`, each with RLS. State transitions enforced in SQL functions/triggers.
-10. **Wording:** use "seller-declared", "extracted from document". Avoid "certified", "verified power", "genuine", "UV-safe".
+1. **Scope discipline.** Ask before adding features, libraries or services.
+2. **Roles:** exactly Guest, Customer, Admin. Buyer/seller/donor/exchanger are customer _activities_. Admin accounts are created only by `npm run admin:provision` (out-of-band). No public endpoint may create or promote an admin.
+3. **Authorization lives in the backend.** `authenticate(audience)` then `requireRole(...)`, plus ownership scoping in services/repositories. Take the user id from `req.auth`, never from request params/body. Role comes from `profiles.role` only, never from the client or JWT metadata. Frontend route guards are UX only.
+4. **RLS:** Prisma uses a privileged connection that bypasses RLS. Every new table still enables RLS with no `anon`/`authenticated` policies (deny-all perimeter) and needs a negative cross-user test. See `docs/DATABASE.md`.
+5. **Validate everything** with Zod at the boundary (`validate()` middleware, `.strict()` for write bodies), including future AI output.
+6. **AI boundaries:** AI may extract document data and draft listing text. It must never certify lens power, medical suitability, UV protection or brand authenticity. Matching is deterministic TypeScript with no AI and no I/O. AI provider SDKs only inside `backend/src/modules/ai`.
+7. **Sensitive data:** prescriptions are private (private bucket, owner-only access, signed URLs of 60 s). Never log prescription content or AI prompt/response bodies. Synthetic data only.
+8. **Secrets:** never commit `.env*` (except `.env.example`). The service-role key, database URLs and AI keys exist only in `backend/.env`. Nothing secret in `NEXT_PUBLIC_*` / `VITE_*`.
+9. **Sessions:** httpOnly cookies set by the API; customer and admin use different cookie names. Do not move tokens into localStorage or JSON bodies.
+10. **Payments are simulated.** No card fields, no payment SDKs.
+11. **DB changes** only through Prisma migrations in `backend/prisma/migrations` (edit `schema.prisma`, then `npm run db:migrate`). Supabase-only SQL (storage) goes in `backend/supabase/`.
+12. **No fake integrations.** Never replace Supabase with dummy auth at runtime. Unit tests may use the in-memory fakes in `backend/tests/helpers.ts`; report anything unverified against a real Supabase project as unverified.
+13. **Wording:** use "seller-declared", "extracted from document". Avoid "certified", "verified power", "genuine", "UV-safe".
 
 ## Conventions
 
-- Files: `kebab-case`; components `PascalCase`; no default exports except Next.js pages/layouts.
-- Business logic in `src/server/<module>`; UI in `src/components`; pure shared logic in `src/lib`.
+- API responses: `{ success: true, data }` or `{ success: false, error: { code, message, details?, requestId } }`. Throw `AppError`/`Errors.*`; the error handler formats it.
+- Backend module layout: `*.routes.ts` → `*.service.ts` → `*.repository.ts`; depend on interfaces so tests can use fakes.
+- Files `kebab-case` (backend) / `PascalCase` for React components in `admin/`; no default exports except Next.js pages/layouts.
 - Money as integer paise; display via `Intl.NumberFormat('en-IN')`.
 - Every data view has loading, empty and error states; responsive from 360 px; accessible (labels, focus, contrast).
-- Prefer Server Actions for forms; Route Handlers for AI endpoints.
-- Small, focused commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`), one logical change each.
+- Design tokens live in `users/src/app/globals.css` and are mirrored in `admin/src/index.css`: change both.
+- Small focused commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 
 ## Definition of done
 
-Types pass · lint passes · tests for critical logic (matching, RLS, checkout) · docs updated if behaviour or schema changed · no new dependency without justification.
+`npm run typecheck`, `npm run lint`, `npm run test` and `npm run build` pass · positive and negative authorization tests for new endpoints · docs updated when behaviour or schema changes · no new dependency without justification.
 
-## Commands (available after Phase 1)
+## Commands
 
-`npm run dev` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run test:e2e` · `npm run build`
+`npm run dev` · `npm run build` · `npm run lint` · `npm run typecheck` · `npm run test` · `npm run test:e2e` · `npm run db:migrate` · `npm run admin:provision -- --email <e>`
 
-## When unsure
+## Gotchas
 
-Prefer the simpler option, state the assumption, and ask the user for decisions listed under "Decisions requiring approval" in the Phase 0 report.
+- Windows/Git Bash: Node does not resolve `/tmp`; use relative or `C:/` paths in scripts.
+- `npm install prisma` resolves to the 8.0 release candidate; the project pins `prisma@7.10.1` to match `@prisma/client`.
+- Run workspace commands from the repo root (`npm run x -w backend`).

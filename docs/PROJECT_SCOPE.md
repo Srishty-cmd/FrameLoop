@@ -27,7 +27,7 @@ Prescription spectacles · Prescription sunglasses · Non-prescription sunglasse
 | -------- | ------------------------------------------------------------------------------------------------------------------- |
 | Guest    | Browse, search, view listings and passports, view donation listings                                                 |
 | Customer | Everything a guest can, plus buy, sell, exchange, donate, claim donations, manage prescriptions, wishlist, messages |
-| Admin    | Moderation, user management, passport verification, reports, platform stats. Separate `/admin` area                 |
+| Admin    | Moderation, user management, passport verification, reports, platform stats. Separate admin application (`admin/`)  |
 
 One customer account performs all buyer/seller/exchange/donor activity. No separate seller accounts or dashboards.
 
@@ -66,8 +66,12 @@ Demo data: synthetic prescription documents only; simulated transactions only; a
 ## Success criteria
 
 - A reviewer can complete the full loop on the deployed site in <10 minutes: sign up → upload synthetic prescription → see matches with explanations → buy (simulated) → seller lists with AI assist → passport page → admin moderates.
-- Role isolation proven by tests (RLS + route guards).
+- Role isolation proven by tests (API authorization + deny-all RLS perimeter).
 - README with architecture diagram, screenshots, setup, and demo credentials.
+
+## Delivery structure
+
+One Git repository, three applications: `backend/` (Express API and future AI engine), `users/` (customer marketplace and dashboard), `admin/` (admin panel). No separate seller/buyer/donor/exchange apps.
 
 ## Assumptions
 

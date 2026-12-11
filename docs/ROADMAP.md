@@ -1,6 +1,6 @@
 # FrameLoop — Roadmap (21 days)
 
-Solo developer, ~4–5 focused hours/day. Each phase ends deployable with a git tag and passing CI. Scope cuts are listed so the schedule can flex without losing the core story: **Rx upload → deterministic match → buy → passport → admin**.
+Solo developer, ~4–5 focused hours/day. Architecture as of Phase 1: Express backend + Next.js customer app + Vite admin app (see ARCHITECTURE.md). References below to "Server Actions", "Route Handlers" or "RLS tests" mean: API endpoints in `backend/`, and authorization tests (API-level cross-user denial plus RLS deny-all checks). Each phase ends deployable with a git tag and passing CI. Scope cuts are listed so the schedule can flex without losing the core story: **Rx upload → deterministic match → buy → passport → admin**.
 
 | Phase | Days  | Theme                                                                 |
 | ----- | ----- | --------------------------------------------------------------------- |
@@ -15,13 +15,38 @@ Solo developer, ~4–5 focused hours/day. Each phase ends deployable with a git 
 | 8     | 18–19 | Admin panel completion, audit, reports, security hardening            |
 | 9     | 20–21 | Testing, seed/demo data, polish, README, deploy, demo script          |
 
-## Phase 1 — Foundation (Days 1–3)
+## Phase 1 — Foundation (Days 1–3) — IMPLEMENTED
 
-- Next.js + TS strict + Tailwind + shadcn; ESLint/Prettier; env validation.
-- Supabase project; `profiles` + trigger + RLS; auth pages; middleware guards; `requireUser/requireAdmin`.
-- Public/dashboard/admin layouts with placeholder pages and nav; `DemoBanner`.
-- GitHub Actions (lint, typecheck, test, build); Vercel deploy.
-- **Acceptance:** sign up/in/out works on deployed URL; `/dashboard` redirects guests; `/admin` returns 403 for customers and loads for a seeded admin; CI green; one Vitest + one Playwright smoke test.
+Delivered: npm-workspaces monorepo (`backend/`, `users/`, `admin/`), Express API foundation (env validation, Helmet, CORS allow-list, rate limiting, request logging, Zod validation, central error handling, `/health` + `/ready`, graceful shutdown), Supabase-backed auth (register, login, logout, refresh, session), role-based authorization, Prisma schema + migrations (`profiles`, `admin_audit_log`), deny-all RLS perimeter, storage policy + upload validation, admin provisioning script, customer and admin app shells, shared design tokens, Vitest + Playwright foundation.
+
+Not in Phase 1 (moved/kept for later): CI pipeline and Vercel deployment (planned for Phase 9 or earlier on request), seed data, any marketplace feature.
+
+### Acceptance results
+
+Legend: PASS = verified with evidence; BLOCKED = needs real Supabase credentials that are not available in the development environment; this is not a failure of the code but it is **unverified**.
+
+| #   | Criterion                                        | Result                         | Evidence                                                                                                                                  |
+| --- | ------------------------------------------------ | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | All three apps install                           | PASS                           | `npm install` succeeds (needs `overrides.bare-fs`)                                                                                        |
+| 2   | All three start on 5000 / 3000 / 3001            | PASS                           | `npm run dev`; HTTP 200 on all three                                                                                                      |
+| 3   | Backend health endpoint                          | PASS                           | `GET /health` → `{success:true,data:{status:"ok"}}`                                                                                       |
+| 4   | Readiness reports dependencies honestly          | PASS                           | With placeholder credentials `/ready` → 503, `database:"down"`, `supabaseAuth:"down"`                                                     |
+| 5   | Database connection with real credentials        | BLOCKED                        | No Supabase project/credentials supplied                                                                                                  |
+| 6   | Migrations applied to a real database            | BLOCKED                        | SQL generated with `prisma migrate diff`; not run against Postgres (Docker daemon unavailable)                                            |
+| 7   | Both frontends can call the backend              | PASS (partial)                 | CORS headers verified for `:3000` and `:3001` with credentials; browser guest redirects work (Playwright). Authenticated calls unverified |
+| 8   | Customer registration and login (real Supabase)  | BLOCKED                        | Logic verified with an in-memory auth provider (21 API tests); real Supabase not exercised                                                |
+| 9   | Unauthorized users cannot reach protected routes | PASS                           | API: 401 for guests on `/users/me`, `/admin/overview`; browser: `/dashboard` and admin `/` redirect to login                              |
+| 10  | Customers cannot access admin APIs               | PASS                           | Test: customer token → 403; customer cookie → 401 on admin routes                                                                         |
+| 11  | Admins can access admin routes                   | PASS (with fake auth provider) | Test: admin → 200. Real-Supabase admin login BLOCKED                                                                                      |
+| 12  | Role escalation blocked                          | PASS                           | `role` in register/profile body → 400; demoted admin loses access immediately; no admin registration route                                |
+| 13  | Secrets not exposed                              | PASS                           | `.env` gitignored; scan of `users/.next/static` and `admin/dist` finds no service key; only `*_API_URL` is public                         |
+| 14  | Production builds                                | PASS                           | `npm run build` succeeds for backend, users, admin                                                                                        |
+| 15  | Typecheck and lint                               | PASS                           | `npm run typecheck`, `npm run lint` clean                                                                                                 |
+| 16  | Automated tests                                  | PASS                           | 42 backend + 2 users + 2 admin Vitest tests; 4 Playwright smoke tests (via Edge)                                                          |
+
+### Known limitations
+
+Real-Supabase flows (5, 6, 8, full 11) must be verified by the project owner after following the README setup. Playwright's bundled Chromium failed to launch on the dev machine ("spawn UNKNOWN"); tests pass with `PW_CHANNEL=msedge`.
 
 ## Phase 2 — Listings (Days 4–6)
 

@@ -10,7 +10,13 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
   use: { trace: 'retain-on-failure' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      // Set PW_CHANNEL=msedge (or chrome) to use an installed browser if the bundled Chromium cannot launch.
+      use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL },
+    },
+  ],
   webServer: [
     {
       command: 'npm run dev -w backend',

@@ -1,6 +1,19 @@
 # FrameLoop — Database Design
 
-Supabase PostgreSQL. All tables in `public`, RLS **enabled on every table**. UUID primary keys (`gen_random_uuid()`), `created_at/updated_at timestamptz`. Money in integer paise (`price_paise`).
+Supabase PostgreSQL accessed through **Prisma 7** from the Express backend. Schema source of truth: `backend/prisma/schema.prisma`; history in `backend/prisma/migrations/`. UUID primary keys, `created_at/updated_at timestamptz`. Money in integer paise (`price_paise`).
+
+> **Phase 1 status:** only `profiles` and `admin_audit_log` exist (section 0). Everything else below is the planned design for later phases, kept consistent with it. **Phase 1 change:** access control is enforced by the Express API, not by per-user RLS policies (see section 4).
+
+## 0. Implemented in Phase 1
+
+| Table             | Columns (summary)                                                                                                                                                                                                         | Notes                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `profiles`        | `id uuid PK` (= `auth.users.id`, FK `ON DELETE CASCADE`), `email unique`, `full_name`, `phone?`, `city?`, `state?`, `avatar_path?`, `role user_role default CUSTOMER`, `status account_status default ACTIVE`, timestamps | CHECKs: lowercase email, name length 1-100, Indian mobile format. Indexes on `role`, `status` |
+| `admin_audit_log` | `id uuid default gen_random_uuid()`, `actor_id? FK profiles ON DELETE SET NULL`, `action`, `target_type`, `target_id?`, `meta jsonb`, `created_at`                                                                        | Written by the provisioning script; read-only for the future admin UI                         |
+
+Enums: `user_role` (CUSTOMER, ADMIN), `account_status` (ACTIVE, SUSPENDED). Migrations: `20261211000100_init_profiles` (tables, indexes) and `20261211000200_rls_deny_by_default` (RLS, privilege revocation, FK to `auth.users`, CHECK constraints). The FK to `auth.users` is created conditionally so migrations also run on a plain PostgreSQL shadow database.
+
+Naming note: the planned-design sections below use lowercase enum labels for readability; the implemented enums use UPPERCASE labels (`CUSTOMER`, `ADMIN`) and later enums should follow that.
 
 ## 1. Enums
 
@@ -107,34 +120,41 @@ threads: `id`, `listing_id`, `buyer_id`, `seller_id`, unique (listing, buyer). m
 
 `user_id`, `bucket` (e.g. `ai:rx_extract`), `day date`, `count`; PK (user_id, bucket, day).
 
-## 4. RLS policy summary
+## 4. Database access control (Phase 1 design)
 
-Helper SQL functions (`security definer`, stable): `is_admin()`, `is_active()`.
+### How Prisma, Supabase and RLS interact
 
-| Table                                 | Select                                                                   | Insert                   | Update                                                               | Delete           |
-| ------------------------------------- | ------------------------------------------------------------------------ | ------------------------ | -------------------------------------------------------------------- | ---------------- |
-| profiles                              | self; admin; public-safe columns via view `public_profiles` (name, city) | trigger                  | self (not role/status); admin                                        | –                |
-| addresses                             | owner                                                                    | owner                    | owner                                                                | owner            |
-| prescriptions, prescription_eyes      | **owner only**                                                           | owner                    | owner (not once confirmed → create new version)                      | owner            |
-| listings                              | `status='published'` (anyone); owner all; admin all                      | owner (active)           | owner while draft/rejected/published(non-price edits limited); admin | owner draft only |
-| listing_images, lens_data             | follow parent listing visibility                                         | owner of parent          | owner of parent                                                      | owner of parent  |
-| passports, events                     | public if listing published                                              | service only             | service only                                                         | –                |
-| orders, order_items                   | buyer, seller, admin                                                     | via `place_order()` only | seller (ship), buyer (receive) through functions                     | –                |
-| exchange_offers                       | both parties, admin                                                      | offerer                  | owner (accept/decline), offerer (cancel)                             | –                |
-| donation_claims                       | claimant, listing owner, admin                                           | claimant                 | admin                                                                | –                |
-| wishlist, notifications               | owner                                                                    | owner/system             | owner                                                                | owner            |
-| messages                              | thread participants                                                      | participants             | –                                                                    | –                |
-| reports                               | reporter, admin                                                          | any active user          | admin                                                                | –                |
-| admin_audit_log, ai_runs, rate_limits | admin / none                                                             | service                  | –                                                                    | –                |
+- Supabase exposes every `public` table through its auto-generated REST/GraphQL API to the **public `anon` key** and to logged-in users (`authenticated` role). Row Level Security (RLS) is what protects tables on that path.
+- FrameLoop's Express API connects with Prisma using the database's **privileged `postgres` role** (the connection string from the Supabase dashboard). That role **bypasses RLS entirely**. RLS policies written for `auth.uid()` would therefore _never run_ for our API queries and would give a false sense of security.
+- Design:
+  1. **RLS enabled on every table with no policies for `anon`/`authenticated`** (deny-all) and table privileges revoked from those roles. Anyone calling Supabase directly with the anon key or a user JWT gets nothing.
+  2. **The Express API is the only authorized path.** Every query is scoped in the service/repository layer using the id from the authenticated session (`req.auth.userId`) and the role from `profiles.role`.
+  3. The service-role key and `DATABASE_URL` live only in `backend/.env`.
+- For every new table in later phases: (a) `ENABLE ROW LEVEL SECURITY` in its migration, (b) no client-role policies, (c) access only via repositories that filter by owner, (d) a negative test proving user B cannot read or modify user A's rows.
 
-State transitions (listing status, order status) enforced in SQL functions or triggers, not only in app code.
+### Per-resource authorization (enforced in the API)
+
+| Resource                          | Guest          | Customer           | Admin                   |
+| --------------------------------- | -------------- | ------------------ | ----------------------- |
+| profiles                          | –              | own only           | read all (admin module) |
+| listings, passports (later)       | published only | published + own    | all                     |
+| prescriptions + documents (later) | –              | **own only**       | none by default         |
+| orders (later)                    | –              | as buyer or seller | read / override         |
+| admin_audit_log                   | –              | –                  | read                    |
+
+State transitions (listing/order status) will be enforced in SQL functions or triggers plus service checks.
 
 ## 5. Storage buckets
 
-| Bucket           | Visibility  | Path                                | Policy                                       |
-| ---------------- | ----------- | ----------------------------------- | -------------------------------------------- |
-| `listing-images` | public read | `{user_id}/{listing_id}/{uuid}.ext` | write/delete only in own `{user_id}/` prefix |
-| `prescriptions`  | **private** | `{user_id}/{uuid}.ext`              | owner read/write; access via signed URL only |
+Defined in `backend/supabase/storage.sql` (run once in the Supabase SQL editor) and mirrored in `backend/src/storage/policy.ts`.
+
+| Bucket           | Visibility  | Types                | Max size | Path                   |
+| ---------------- | ----------- | -------------------- | -------- | ---------------------- |
+| `product-images` | public read | jpeg, png, webp      | 5 MB     | `{user_id}/{uuid}.ext` |
+| `prescriptions`  | **private** | jpeg, png, webp, pdf | 5 MB     | `{user_id}/{uuid}.ext` |
+| `avatars`        | public read | jpeg, png, webp      | 2 MB     | `{user_id}/{uuid}.ext` |
+
+No `storage.objects` policies exist for `anon`/`authenticated`: browsers cannot list, upload or delete directly. Uploads go through the API, which validates MIME type, size and **magic bytes**, picks a random object name and writes with the service-role key. Private files are served only through signed URLs (60 s default, 300 s max) created after the API has checked ownership. Only synthetic prescriptions are used in the demo.
 
 ## 6. Seed data
 
@@ -142,4 +162,4 @@ State transitions (listing status, order status) enforced in SQL functions or tr
 
 ## 7. Migration plan
 
-`0001_enums_profiles`, `0002_listings`, `0003_prescriptions`, `0004_passports`, `0005_orders`, `0006_exchange_donation`, `0007_social_admin`, `0008_rls_policies`, `0009_functions_triggers`, `0010_storage`. Each migration includes its RLS. RLS tests (pgTAP or Vitest against local DB) verify cross-user denial.
+Done in Phase 1: `init_profiles`, `rls_deny_by_default`. Planned: `0002_listings`, `0003_prescriptions`, `0004_passports`, `0005_orders`, `0006_exchange_donation`, `0007_social_admin`, `0008_rls_policies`, `0009_functions_triggers`, `0010_storage`. Each migration includes its RLS. RLS tests (pgTAP or Vitest against local DB) verify cross-user denial.

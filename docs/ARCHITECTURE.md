@@ -1,147 +1,137 @@
 # FrameLoop — Architecture
 
-## 1. Style
+> Updated in Phase 1. The Phase 0 plan was a single Next.js app with Server Actions. The finalized architecture is a **modular monolith backend (Express)** with **two separate frontends**, one Git repository. See "Decisions log" for what changed and why.
 
-Modular monolith: one Next.js app, one Supabase project. Domain modules are folders with explicit boundaries; no microservices, queues or separate backends.
-
-```
-Browser ──► Next.js (Vercel)
-             ├─ Server Components / Server Actions / Route Handlers
-             ├─ Domain services (src/server/*)  ◄── all business rules live here
-             │      ├─ Supabase client (RLS, user JWT)
-             │      ├─ Supabase service client (admin-only, server-only)
-             │      └─ AI gateway ──► Provider adapter (Gemini | Anthropic | OpenAI | Mock)
-             └─ Middleware (session refresh, route guards)
-Supabase: Postgres (RLS) · Auth · Storage (public `listing-images`, private `prescriptions`)
-```
-
-## 2. Tech choices
-
-| Concern           | Choice                                             | Reason                                |
-| ----------------- | -------------------------------------------------- | ------------------------------------- |
-| Framework         | Next.js (App Router) + TypeScript strict           | Single deployable, SSR for SEO        |
-| UI                | Tailwind + shadcn/ui + lucide                      | Fast, accessible primitives           |
-| Data/Auth/Storage | Supabase                                           | One free-tier service for three needs |
-| Validation        | Zod (shared schemas for forms, actions, AI output) | One source of truth                   |
-| Forms             | react-hook-form + zod resolver                     |                                       |
-| Tests             | Vitest (unit), Playwright (e2e)                    |                                       |
-| Hosting           | Vercel + Supabase cloud                            | Free, public URL                      |
-| CI                | GitHub Actions: lint, typecheck, test, build       |                                       |
-| DB types          | `supabase gen types`                               | End-to-end types                      |
-
-Mutations use **Server Actions** for form flows; **Route Handlers** only for: AI endpoints (streaming/long calls), QR/passport image, webhooks if ever needed, and anything called by non-form clients.
-
-## 3. Folder structure
+## 1. System overview
 
 ```
-src/
-  app/
-    (public)/ (auth)/ (customer)/dashboard/ ...
-    admin/                 # separate layout, separate nav
-    api/ai/…               # route handlers
-  components/ui/           # shadcn
-  components/{listings,prescriptions,passport,admin}/
-  server/
-    auth/        guards: requireUser(), requireAdmin()
-    listings/ prescriptions/ matching/ orders/ exchanges/ donations/ passports/ admin/
-    ai/          gateway, providers/, prompts/, schemas/
-    db/          supabase clients (server, service)
-  lib/           utils, constants, env.ts (zod-validated env)
-  types/
-supabase/
-  migrations/ seed.sql
-tests/ unit/ e2e/
-docs/
+ Browser (customer)            Browser (admin)
+ users/  Next.js :3000         admin/  React+Vite :3001
+        │  fetch (cookies)            │  fetch (cookies)
+        └──────────────┬──────────────┘
+                       ▼
+        backend/  Express API :5000   (/api/v1/*, /health, /ready)
+        ┌─────────────────────────────────────────────────┐
+        │ middleware: logging · helmet · CORS · rate-limit │
+        │   · origin-check · validate(Zod) · authenticate  │
+        │   · requireRole                                  │
+        │ modules: auth · users · admin  (built)           │
+        │   marketplace · transactions · exchanges ·       │
+        │   donations · prescriptions · ai · passports     │
+        │   (reserved boundaries, later phases)            │
+        └───────┬───────────────────────┬─────────────────┘
+                │ Prisma (privileged)   │ supabase-js
+                ▼                       ▼
+        Supabase Postgres        Supabase Auth · Storage
 ```
 
-Rules: UI never imports from `server/db` directly; services never import UI; `matching/` is pure (no I/O).
+Rules: browsers never talk to Supabase directly; they talk only to the Express API. The service-role key, database URL and (later) AI keys exist only in `backend/.env`.
 
-## 4. Access control (defence in depth)
+## 2. Folder structure
 
-Three layers, all required:
-
-1. **Middleware** — redirects guests off `/dashboard`, non-admins off `/admin` (UX layer only).
-2. **Service guards** — every Server Action/Route Handler calls `requireUser()` / `requireAdmin()` and checks ownership. Role is read from `profiles.role` in DB, **never** from client or JWT user-editable metadata.
-3. **Postgres RLS** — authoritative. All tables have RLS enabled; no table is accessible without policy.
-
-| Resource                      | Guest                                                                       | Customer            | Admin                                                 |
-| ----------------------------- | --------------------------------------------------------------------------- | ------------------- | ----------------------------------------------------- |
-| Published listings, passports | read                                                                        | read                | read/all                                              |
-| Own drafts/pending listings   | –                                                                           | CRUD own            | read/moderate all                                     |
-| Prescriptions + documents     | –                                                                           | own only            | **no access by default** (support view = P2, audited) |
-| Orders                        | –                                                                           | own as buyer/seller | read, status override                                 |
-| Admin tables / audit log      | –                                                                           | –                   | read/write                                            |
-| Service-role key              | never in client; used only in `server/db/service.ts` for admin/system tasks |
-
-Admin promotion via SQL only. Suspended users blocked by RLS helper `is_active()`.
-
-## 5. Security requirements
-
-- Secrets only in env; `SUPABASE_SERVICE_ROLE_KEY` and AI keys server-only; `env.ts` fails build on missing vars; `import "server-only"` in server modules.
-- Zod validation on every input at the boundary; reject unknown keys.
-- File uploads: MIME + magic-byte check, size cap, random object names, per-user path prefix, prescriptions bucket private with signed URLs (60 s), strip EXIF from listing images (P1).
-- Rate limiting on AI and auth-adjacent endpoints (Postgres counter table per user/day — no Redis).
-- CSRF: Server Actions' built-in origin checks; Route Handlers require same-origin + auth.
-- Security headers via `next.config`: CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy, HSTS (host).
-- Output escaping default React; no `dangerouslySetInnerHTML` with user content.
-- Prompt injection: document/image text is treated as data; AI output only parsed via Zod, never executed or rendered as HTML; AI has no tools/DB access.
-- PII: prescriptions are sensitive — private bucket, RLS, delete-on-request button, not logged, not sent to analytics. Synthetic data only in demo.
-- Audit log for admin actions; suspicious AI output (schema failure) logged without payload.
-- Dependencies: Dependabot + `npm audit` in CI.
-- Simulated payments: no card fields anywhere.
-
-## 6. AI architecture
-
-Goal: provider-independent, swappable, testable offline.
-
-```ts
-// server/ai/types.ts
-interface AIProvider {
-  name: string;
-  generateStructured<T>(req: {
-    task: 'rx_extract' | 'listing_draft';
-    system: string;
-    parts: ({ type: 'text'; text: string } | { type: 'image'; mime: string; data: Uint8Array })[];
-    schema: ZodType<T>; // JSON schema derived
-    timeoutMs: number;
-  }): Promise<{ data: T; usage?: { inTokens: number; outTokens: number }; raw?: never }>;
-}
+```
+FrameLoop/
+├── backend/            Express API (TypeScript, CommonJS build)
+│   ├── prisma/         schema.prisma + migrations/
+│   ├── scripts/        provision-admin.ts
+│   ├── supabase/       storage.sql (run once in the Supabase SQL editor)
+│   ├── src/
+│   │   ├── app.ts          builds the Express app from injected dependencies
+│   │   ├── server.ts       startup + graceful shutdown
+│   │   ├── config/env.ts   Zod-validated environment
+│   │   ├── db/             Prisma client factory
+│   │   ├── integrations/   AuthProvider interface + Supabase implementation
+│   │   ├── lib/            errors, response envelope, logger
+│   │   ├── middleware/     authenticate, requireRole, validate, rate-limit, origin-check, error-handler
+│   │   ├── modules/        auth, users, admin (+ reserved: marketplace, transactions, exchanges, donations, prescriptions, ai, passports)
+│   │   └── storage/        bucket policy, upload validation, storage service
+│   └── tests/
+├── users/              Next.js 16 App Router: marketplace + customer dashboard
+├── admin/              React 19 + Vite + React Router: admin panel
+├── e2e/                Playwright smoke tests
+├── docs/
+└── package.json        npm workspaces + root scripts
 ```
 
-- **Gateway** (`server/ai/gateway.ts`): picks provider from `AI_PROVIDER` env (`gemini|anthropic|openai|mock`), applies timeout, one retry, Zod validation, rate limit, usage logging to `ai_runs` table (task, provider, latency, status; **no raw prompt/response bodies**).
-- **Mock provider**: deterministic fixtures keyed by synthetic document → used in tests, CI and offline demo; also the production fallback if quota is exhausted.
-- **Tasks:**
-  - `rx_extract`: image/PDF → `{fields, confidence, warnings}`; post-validated by deterministic rules (F4). Never auto-confirmed.
-  - `listing_draft`: photos+notes → draft listing fields. Never auto-published.
-- **Guardrails:** system prompts forbid claims about power certification, UV, authenticity, medical advice; schema has no field for such claims; UI wording reinforces.
-- **Explainability:** matching is non-AI. An optional P2 "explain in plain English" can rephrase deterministic reasons but cannot change the verdict.
-- Prompts versioned in `server/ai/prompts/` with a `PROMPT_VERSION` stored in `ai_runs`.
+Backend layering inside a module: **routes (HTTP) → service (rules + authorization) → repository (database)**. Services depend on interfaces (`ProfileRepository`, `AuthProvider`), which is what makes authorization unit-testable without a database or network.
 
-## 7. Key technical flows
+## 3. Technology choices
 
-**Prescription:** upload → Storage (private) → `prescriptions` row `status=uploaded` → action `extract` → gateway → `extracted` (draft JSON) → user edits → `confirm` action runs deterministic validation → `confirmed`.
+| Concern             | Choice                                                         | Reason                                               |
+| ------------------- | -------------------------------------------------------------- | ---------------------------------------------------- |
+| API                 | Express 5 + TypeScript                                         | Familiar, explicit, easy to explain in interviews    |
+| ORM                 | Prisma 7 (driver adapter `@prisma/adapter-pg`)                 | Typed queries, migration history                     |
+| DB / Auth / Storage | Supabase                                                       | One managed service for three needs                  |
+| Validation          | Zod 4, `.strict()` schemas                                     | Unknown keys (e.g. `role`) are rejected, not ignored |
+| Customer UI         | Next.js 16, Tailwind 4, shadcn-style components, Framer Motion | SEO-friendly public pages                            |
+| Admin UI            | Vite 8, React 19, React Router 8, Tailwind 4                   | Lightweight internal SPA                             |
+| Tests               | Vitest + Supertest, Playwright                                 | Unit/API tests; browser smoke tests                  |
 
-**Checkout (atomic):** Postgres function `place_order(listing_ids, address_id)` runs in one transaction: checks listings `published`, locks rows, creates order+items, sets `reserved`, writes passport event. Prevents double-sell.
+## 4. Authentication flow (Supabase Auth, backend-mediated)
 
-**Passport events:** append-only `passport_events` written by DB functions/service layer only (no direct client write).
+1. Browser `POST /api/v1/auth/register` or `/login` with email + password (over HTTPS in production).
+2. Express calls Supabase Auth (anon key). Supabase checks/stores the password hash and returns tokens.
+3. Express upserts our `profiles` row (`role = CUSTOMER` always) and sets two **httpOnly** cookies: a short-lived access token (JWT, ~1 h) and a refresh token (30 days, sent only to `/api/v1`). The tokens never appear in JSON and JavaScript cannot read them.
+4. On each request, `authenticate` reads the cookie, asks Supabase to validate the token (signature, expiry, revocation), then loads the profile from **our** database. `role` and `status` come from the database only.
+5. `requireRole('ADMIN')` guards admin routes. Wrong role → 403; no/invalid session → 401; suspended → 403.
+6. When the access token expires the frontend client calls `/auth/refresh` once, then retries.
+7. Logout revokes the session at Supabase and clears the cookies.
 
-## 8. Environment & deployment
+**Two audiences, two cookie sets.** Browsers share cookies across ports on `localhost`, so the customer app uses `fl_access/fl_refresh` and the admin app uses `fl_admin_access/fl_admin_refresh`. A customer cookie can never authenticate an admin route (tested), and signing in to one app does not sign you in to the other. Admin login (`/api/v1/admin/auth/login`) rejects non-admins and revokes the session it just created. There is **no admin registration endpoint**.
 
-- Envs: local (Supabase CLI optional; cloud dev project acceptable), production.
-- Vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `AI_PROVIDER`, `AI_API_KEY`, `NEXT_PUBLIC_SITE_URL`.
-- Migrations in `supabase/migrations`, applied via CLI; seed script for demo users/listings/synthetic prescriptions.
-- Deploy: GitHub `main` → Vercel; preview per PR.
+**Admin provisioning** is out-of-band: `npm run admin:provision` (see README) runs on a trusted machine with the service-role key. It creates/promotes the user, sets `role = ADMIN` in the database and writes an audit-log row.
 
-## 9. Non-functional targets
+## 5. Authorization model
 
-LCP <2.5 s on browse (image `next/image`, pagination); a11y WCAG AA basics; responsive 360 px+; AI extraction p95 <15 s with spinner and manual fallback.
+| Layer                 | Where                                                                            | Purpose                                                     |
+| --------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 1. Route guards (UX)  | Next.js dashboard shell, admin `ProtectedRoute`                                  | Redirect guests; not a security boundary                    |
+| 2. API authorization  | Express `authenticate` + `requireRole` + ownership checks in services            | **Authoritative**                                           |
+| 3. Database perimeter | Postgres RLS enabled, no policies for `anon`/`authenticated`; privileges revoked | Blocks direct access via Supabase's public REST/GraphQL API |
 
-## 10. Decisions log (ADR summary)
+Horizontal privilege escalation (user A reading user B's data): the user id is **always** taken from the authenticated session, never from a URL/body (e.g. `PATCH /users/me`). Later modules must scope every query by `ownerId = req.auth.userId`.
+Vertical escalation (customer becoming admin): role is not accepted in any request body (`.strict()` → 400), not read from JWT metadata, and cannot be set by any public endpoint.
 
-1. Modular monolith over services — solo dev, single deploy.
-2. RLS as authoritative authz — protects even if app code has a bug.
-3. Server Actions for forms, Route Handlers for AI — simple, typed.
-4. Deterministic matching — explainable, testable, defensible in interview.
-5. Provider-agnostic AI + mock — avoids lock-in and quota failures.
-6. Simulated payments — avoids PCI/regulatory scope.
-7. Three roles via `profiles.role` enum — minimal.
+| Resource                       | Guest | Customer    | Admin           |
+| ------------------------------ | ----- | ----------- | --------------- |
+| Public pages                   | read  | read        | read            |
+| Own profile                    | –     | read/update | read/update     |
+| `/api/v1/admin/*`              | 401   | 403         | allowed         |
+| Prescription documents (later) | –     | own only    | none by default |
+
+## 6. Security requirements (implemented in Phase 1)
+
+- Helmet headers, explicit CORS allow-list with credentials (wildcards rejected at startup), `Origin` check on state-changing requests, SameSite cookies.
+- Global rate limit (300 / 15 min / IP) and stricter auth limit (20 / 15 min / IP).
+- Zod validation on every body; JSON body limit 100 kB; consistent error envelope that never leaks stack traces.
+- Logs redact cookies, `Authorization`, passwords and tokens.
+- Env validated at boot; the server refuses to start on invalid config.
+- Secrets only in `backend/.env` (gitignored). Frontends only receive `NEXT_PUBLIC_API_URL` / `VITE_API_URL`.
+- Storage: uploads only through the API, MIME allow-list + size cap + magic-byte check, random object names, private prescription bucket with short-lived signed URLs (default 60 s, max 300 s).
+- Deployment note: in production the API and both apps should share a registrable domain (e.g. `api.example.in`, `app.example.in`, `admin.example.in`) so SameSite=Lax cookies work; otherwise use `COOKIE_SAMESITE=none` over HTTPS.
+
+## 7. AI architecture (planned, Phases 3 and 6)
+
+Unchanged in principle: provider-independent `AIProvider` interface behind a gateway in `backend/src/modules/ai` (timeout, one retry, Zod-validated output, rate limit, usage log without prompt/response bodies), a deterministic **mock provider** for tests and quota failures, and prompts that forbid claims about power certification, UV, authenticity or medical advice. Matching is deterministic TypeScript and never calls AI. AI keys live only in `backend/.env`.
+
+## 8. Environment and ports
+
+| App     | Port | Config                                     |
+| ------- | ---- | ------------------------------------------ |
+| backend | 5000 | `backend/.env` (see `.env.example`)        |
+| users   | 3000 | `users/.env.local` (`NEXT_PUBLIC_API_URL`) |
+| admin   | 3001 | `admin/.env` (`VITE_API_URL`)              |
+
+## 9. Decisions log
+
+| #   | Decision                                                                                             | Reason                                                                                                                                |
+| --- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Express backend + two frontends in one repo (**changed from Phase 0's single Next.js app**)          | Required final structure; keeps admin fully independent and the future AI engine server-side                                          |
+| 2   | Backend is the only door to data; RLS is a deny-all perimeter (**changed from "RLS authoritative"**) | Prisma connects as a privileged role that bypasses RLS, so per-user RLS policies would never execute; authorization must live in code |
+| 3   | httpOnly cookies, not localStorage tokens                                                            | XSS cannot steal sessions                                                                                                             |
+| 4   | Separate cookie names per audience                                                                   | Shared `localhost` cookie jar; stops cross-app session bleed                                                                          |
+| 5   | Role stored only in `profiles.role`                                                                  | JWT/user metadata is client-influenced                                                                                                |
+| 6   | Admin created by CLI only                                                                            | No public path to admin                                                                                                               |
+| 7   | `AuthProvider`/`ProfileRepository` interfaces                                                        | Test authorization with in-memory fakes; swap providers                                                                               |
+| 8   | Deterministic matching, mock AI provider, simulated payments                                         | Explainable, testable, no payment compliance scope                                                                                    |
+| 9   | Prisma 7.10 (not the 8.0 release candidate that `latest` currently points to)                        | Stability                                                                                                                             |
