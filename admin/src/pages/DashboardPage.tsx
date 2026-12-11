@@ -39,7 +39,7 @@ export function DashboardPage() {
           <Card key={s.label}>
             <CardHeader>
               <CardDescription>{s.label}</CardDescription>
-              <CardTitle className="font-display text-4xl">
+              <CardTitle className=" text-4xl">
                 {s.value === undefined ? <Skeleton className="h-10 w-16" /> : s.value}
               </CardTitle>
             </CardHeader>

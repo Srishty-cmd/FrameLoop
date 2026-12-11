@@ -2,6 +2,8 @@
 
 > Updated in Phase 1. The Phase 0 plan was a single Next.js app with Server Actions. The finalized architecture is a **modular monolith backend (Express)** with **two separate frontends**, one Git repository. See "Decisions log" for what changed and why.
 
+> **Design status:** branding and UI/UX are pending approval; frontends use neutral placeholder interfaces. This does not affect the technical architecture.
+
 ## 1. System overview
 
 ```
@@ -57,15 +59,15 @@ Backend layering inside a module: **routes (HTTP) → service (rules + authoriza
 
 ## 3. Technology choices
 
-| Concern             | Choice                                                         | Reason                                               |
-| ------------------- | -------------------------------------------------------------- | ---------------------------------------------------- |
-| API                 | Express 5 + TypeScript                                         | Familiar, explicit, easy to explain in interviews    |
-| ORM                 | Prisma 7 (driver adapter `@prisma/adapter-pg`)                 | Typed queries, migration history                     |
-| DB / Auth / Storage | Supabase                                                       | One managed service for three needs                  |
-| Validation          | Zod 4, `.strict()` schemas                                     | Unknown keys (e.g. `role`) are rejected, not ignored |
-| Customer UI         | Next.js 16, Tailwind 4, shadcn-style components, Framer Motion | SEO-friendly public pages                            |
-| Admin UI            | Vite 8, React 19, React Router 8, Tailwind 4                   | Lightweight internal SPA                             |
-| Tests               | Vitest + Supertest, Playwright                                 | Unit/API tests; browser smoke tests                  |
+| Concern             | Choice                                                                                | Reason                                               |
+| ------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| API                 | Express 5 + TypeScript                                                                | Familiar, explicit, easy to explain in interviews    |
+| ORM                 | Prisma 7 (driver adapter `@prisma/adapter-pg`)                                        | Typed queries, migration history                     |
+| DB / Auth / Storage | Supabase                                                                              | One managed service for three needs                  |
+| Validation          | Zod 4, `.strict()` schemas                                                            | Unknown keys (e.g. `role`) are rejected, not ignored |
+| Customer UI         | Next.js 16, Tailwind 4, shadcn-style components (placeholder styling, design pending) | SEO-friendly public pages                            |
+| Admin UI            | Vite 8, React 19, React Router 8, Tailwind 4                                          | Lightweight internal SPA                             |
+| Tests               | Vitest + Supertest, Playwright                                                        | Unit/API tests; browser smoke tests                  |
 
 ## 4. Authentication flow (Supabase Auth, backend-mediated)
 

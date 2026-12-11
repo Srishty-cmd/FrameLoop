@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { LayoutDashboard, LogOut, User as UserIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/lib/auth-context';
@@ -10,11 +9,12 @@ import { cn } from '@/lib/utils';
 import { Logo } from './logo';
 
 const nav = [
-  { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
-  { href: '/dashboard/profile', label: 'Profile', icon: UserIcon },
+  { href: '/dashboard', label: 'Overview' },
+  { href: '/dashboard/profile', label: 'Profile' },
 ];
 
-/** Client-side route guard (UX). The API independently rejects unauthenticated requests. */
+/** PLACEHOLDER dashboard layout (final design pending approval).
+ * Client-side route guard (UX). The API independently rejects unauthenticated requests. */
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { status, user, logout } = useAuth();
   const pathname = usePathname();
@@ -43,7 +43,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center justify-between p-4 md:block md:space-y-8 md:p-6">
           <Logo />
           <nav aria-label="Dashboard" className="flex gap-1 md:flex-col">
-            {nav.map(({ href, label, icon: Icon }) => (
+            {nav.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
@@ -55,7 +55,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     : 'text-muted-foreground hover:bg-muted',
                 )}
               >
-                <Icon size={18} aria-hidden /> {label}
+                {label}
               </Link>
             ))}
           </nav>
@@ -72,7 +72,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               router.replace('/');
             }}
           >
-            <LogOut size={16} aria-hidden /> Log out
+            Log out
           </Button>
         </header>
         <main className="mx-auto max-w-4xl p-4 sm:p-8">{children}</main>

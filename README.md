@@ -4,6 +4,8 @@
 
 > Academic portfolio project. Uses **synthetic prescriptions** and **simulated payments** only. Not a medical device. AI does not certify lens power, medical suitability, UV protection or brand authenticity. Consult a licensed optometrist before using prescription eyewear.
 
+> **Branding and UI/UX are pending approval.** The interfaces are neutral placeholders for testing functionality; logo, palette, typography, navbar, sidebar, dashboard and landing designs will be supplied separately (see [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)).
+
 **Status:** Phase 1 (foundation) implemented: accounts, roles, API, both app shells. Marketplace features arrive in later phases (see [docs/ROADMAP.md](docs/ROADMAP.md)).
 
 ## Structure
@@ -21,7 +23,7 @@ One customer account covers buying, selling, exchanging and donating. Only three
 
 ## Tech stack
 
-Backend: Node 20+, Express 5, TypeScript, Prisma 7, Zod, Supabase (Postgres, Auth, Storage). Customer app: Next.js 16, Tailwind 4, shadcn-style components, Framer Motion. Admin app: React 19, Vite, React Router, Tailwind 4. Tooling: npm workspaces, ESLint, Prettier, Vitest, Playwright.
+Backend: Node 20+, Express 5, TypeScript, Prisma 7, Zod, Supabase (Postgres, Auth, Storage). Customer app: Next.js 16, Tailwind 4, shadcn-style components. Admin app: React 19, Vite, React Router, Tailwind 4. Tooling: npm workspaces, ESLint, Prettier, Vitest, Playwright.
 
 ## Setup
 

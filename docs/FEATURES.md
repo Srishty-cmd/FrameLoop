@@ -1,3 +1,5 @@
+> **Design status:** page lists describe functionality only. Visual design, navigation structure and layouts are pending approval and may change.
+
 # FrameLoop — Features, Pages and Workflows
 
 Priority: **P0** = MVP must, **P1** = should (if time), **P2** = stretch.

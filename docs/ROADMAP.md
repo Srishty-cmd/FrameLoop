@@ -17,7 +17,9 @@ Solo developer, ~4–5 focused hours/day. Architecture as of Phase 1: Express ba
 
 ## Phase 1 — Foundation (Days 1–3) — IMPLEMENTED
 
-Delivered: npm-workspaces monorepo (`backend/`, `users/`, `admin/`), Express API foundation (env validation, Helmet, CORS allow-list, rate limiting, request logging, Zod validation, central error handling, `/health` + `/ready`, graceful shutdown), Supabase-backed auth (register, login, logout, refresh, session), role-based authorization, Prisma schema + migrations (`profiles`, `admin_audit_log`), deny-all RLS perimeter, storage policy + upload validation, admin provisioning script, customer and admin app shells, shared design tokens, Vitest + Playwright foundation.
+Design note: branding and UI/UX are **pending approval**; Phase 1 UI is a neutral placeholder (see DESIGN_SYSTEM.md). The approved design is expected before Phase 2 and is a prerequisite for Phase 2 UI work.
+
+Delivered: npm-workspaces monorepo (`backend/`, `users/`, `admin/`), Express API foundation (env validation, Helmet, CORS allow-list, rate limiting, request logging, Zod validation, central error handling, `/health` + `/ready`, graceful shutdown), Supabase-backed auth (register, login, logout, refresh, session), role-based authorization, Prisma schema + migrations (`profiles`, `admin_audit_log`), deny-all RLS perimeter, storage policy + upload validation, admin provisioning script, customer and admin app shells (placeholder UI), configurable placeholder design tokens, Vitest + Playwright foundation.
 
 Not in Phase 1 (moved/kept for later): CI pipeline and Vercel deployment (planned for Phase 9 or earlier on request), seed data, any marketplace feature.
 

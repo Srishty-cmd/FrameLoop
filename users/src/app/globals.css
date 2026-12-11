@@ -1,23 +1,25 @@
 @import 'tailwindcss';
 
-/* FrameLoop design tokens. Mirrored in admin/src/index.css; keep both in sync (docs/DESIGN_SYSTEM.md). */
+/* PLACEHOLDER design tokens: values are neutral and NOT approved branding.
+   Final colours, typography and spacing arrive with the approved design; only the values below need to change.
+   Mirrored in the other app (users/src/app/globals.css <-> admin/src/index.css): keep both in sync. */
 :root {
-  --background: #faf7f0; /* warm ivory */
-  --foreground: #1b2420; /* ink */
+  --background: #ffffff;
+  --foreground: #111111;
   --surface: #ffffff;
-  --muted: #f1ece1;
-  --muted-foreground: #5a645d; /* 5.6:1 on ivory */
-  --border: #e3ddd0;
-  --primary: #1f4d3a; /* deep forest green, 9:1 on ivory */
-  --primary-hover: #173b2c;
-  --primary-foreground: #faf7f0;
-  --accent: #b8893b; /* brass: decorative only, not for text */
-  --accent-soft: #f3e9d2;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --border: #d4d4d8;
+  --primary: #27272a;
+  --primary-hover: #18181b;
+  --primary-foreground: #ffffff;
+  --accent: #71717a;
+  --accent-soft: #f4f4f5;
   --destructive: #b3261e;
   --success: #1e7b4b;
   --warning: #9a5b00;
-  --ring: #1f4d3a;
-  --radius: 0.75rem;
+  --ring: #27272a;
+  --radius: 0.5rem;
 }
 
 @theme inline {
@@ -39,8 +41,7 @@
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -55,12 +56,6 @@
     color: var(--foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-  }
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
-    letter-spacing: -0.01em;
   }
   :focus-visible {
     outline: 2px solid var(--ring);

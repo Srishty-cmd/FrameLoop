@@ -14,7 +14,7 @@ export function AuthCard({
 }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
-      <Logo className="mb-8" />
+      <Logo className="mb-6" />
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="text-2xl">{title}</CardTitle>

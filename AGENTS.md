@@ -6,13 +6,17 @@ FrameLoop: AI-powered circular eyewear marketplace for India. Read `docs/` befor
 
 Phase 1 (foundation) is implemented. Work only on the phase the user has explicitly started. Do not start the next phase on your own.
 
+## Design status: PENDING APPROVAL
+
+Branding and UI/UX are not final. Do **not** invent or finalize a logo, palette, typography, navbar, sidebar, dashboard layout or landing page, and do not add decorative UI or animations. Build functionality with minimal neutral placeholder UI, keep components modular and token-driven (`docs/DESIGN_SYSTEM.md`). The approved designs will be provided before Phase 2.
+
 ## Repository layout
 
 One repo, npm workspaces: `backend/` (Express API, port 5000), `users/` (Next.js customer app + dashboard, port 3000), `admin/` (React + Vite admin app, port 3001), `docs/`, `e2e/`. Do **not** create separate seller/buyer/donor/exchange apps: all customer activity lives in `users/` under one account.
 
 ## Stack
 
-Backend: Node, Express 5, TypeScript (strict), Prisma 7 + Supabase Postgres, Supabase Auth/Storage, Zod. Customer app: Next.js App Router, Tailwind 4, shadcn-style components, Framer Motion. Admin: React, Vite, React Router, Tailwind 4. Tests: Vitest, Supertest, Playwright. Modular monolith; no microservices, Redis or extra infrastructure without a demonstrated need.
+Backend: Node, Express 5, TypeScript (strict), Prisma 7 + Supabase Postgres, Supabase Auth/Storage, Zod. Customer app: Next.js App Router, Tailwind 4, shadcn-style components. Admin: React, Vite, React Router, Tailwind 4. Tests: Vitest, Supertest, Playwright. Modular monolith; no microservices, Redis or extra infrastructure without a demonstrated need.
 
 ## Rules
 
@@ -37,7 +41,7 @@ Backend: Node, Express 5, TypeScript (strict), Prisma 7 + Supabase Postgres, Sup
 - Files `kebab-case` (backend) / `PascalCase` for React components in `admin/`; no default exports except Next.js pages/layouts.
 - Money as integer paise; display via `Intl.NumberFormat('en-IN')`.
 - Every data view has loading, empty and error states; responsive from 360 px; accessible (labels, focus, contrast).
-- Design tokens live in `users/src/app/globals.css` and are mirrored in `admin/src/index.css`: change both.
+- Style only through design tokens (no hard-coded brand colours). Tokens live in `users/src/app/globals.css` and are mirrored in `admin/src/index.css`: change both.
 - Small focused commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 
 ## Definition of done

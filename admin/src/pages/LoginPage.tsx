@@ -1,4 +1,3 @@
-import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { Alert } from '@/components/ui/alert';
@@ -33,12 +32,7 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-4">
-      <div className="mb-8 text-center">
-        <p className="font-display text-3xl font-semibold">FrameLoop</p>
-        <p className="mt-1 inline-flex items-center gap-1 text-xs uppercase tracking-widest text-muted-foreground">
-          <ShieldCheck size={14} aria-hidden /> Administration
-        </p>
-      </div>
+      <p className="mb-6 font-semibold">FrameLoop Admin</p>
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="text-2xl">Admin sign in</CardTitle>
