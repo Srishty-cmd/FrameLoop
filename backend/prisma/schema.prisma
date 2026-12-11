@@ -1,0 +1,66 @@
+// FrameLoop - Phase 1 schema.
+// Only identity/authorization tables exist now; future tables are documented in docs/DATABASE.md.
+// Connection URLs live in prisma.config.ts (Prisma 7), not here.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+
+  @@map("account_status")
+}
+
+/// One row per Supabase Auth user. `id` equals auth.users.id (FK added in migration SQL).
+/// `role` is the ONLY source of truth for authorization; never read from JWT metadata.
+model Profile {
+  id         String        @id @db.Uuid
+  email      String        @unique
+  fullName   String        @map("full_name")
+  phone      String?
+  city       String?
+  state      String?
+  avatarPath String?       @map("avatar_path")
+  role       UserRole      @default(CUSTOMER)
+  status     AccountStatus @default(ACTIVE)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  auditLogs AdminAuditLog[]
+
+  @@index([role])
+  @@index([status])
+  @@map("profiles")
+}
+
+/// Append-only record of privileged actions (e.g. admin provisioning).
+model AdminAuditLog {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String
+  targetType String   @map("target_type")
+  targetId   String?  @map("target_id")
+  meta       Json     @default("{}")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor Profile? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("admin_audit_log")
+}

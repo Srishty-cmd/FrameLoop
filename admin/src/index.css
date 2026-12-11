@@ -1,0 +1,80 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+@import 'tailwindcss';
+
+/* FrameLoop design tokens. Mirrored in admin/src/index.css; keep both in sync (docs/DESIGN_SYSTEM.md). */
+:root {
+  --background: #faf7f0; /* warm ivory */
+  --foreground: #1b2420; /* ink */
+  --surface: #ffffff;
+  --muted: #f1ece1;
+  --muted-foreground: #5a645d; /* 5.6:1 on ivory */
+  --border: #e3ddd0;
+  --primary: #1f4d3a; /* deep forest green, 9:1 on ivory */
+  --primary-hover: #173b2c;
+  --primary-foreground: #faf7f0;
+  --accent: #b8893b; /* brass: decorative only, not for text */
+  --accent-soft: #f3e9d2;
+  --destructive: #b3261e;
+  --success: #1e7b4b;
+  --warning: #9a5b00;
+  --ring: #1f4d3a;
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
