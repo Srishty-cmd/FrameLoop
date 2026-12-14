@@ -25,9 +25,6 @@ export interface AuthProvider {
   /** Validates an access token with the identity provider. Returns null if invalid/expired/revoked. */
   getIdentity(accessToken: string): Promise<AuthIdentity | null>;
   signOut(accessToken: string): Promise<void>;
-  requestPasswordReset(email: string, redirectTo: string): Promise<void>;
-  resendVerification(email: string, redirectTo: string): Promise<void>;
-  updatePassword(userId: string, password: string): Promise<void>;
   /** Cheap reachability probe for /ready. */
   ping(): Promise<void>;
 }

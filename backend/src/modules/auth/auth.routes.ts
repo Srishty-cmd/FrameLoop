@@ -4,7 +4,7 @@ import { Errors } from '../../lib/errors';
 import { sendOk } from '../../lib/response';
 import { validate } from '../../middleware/validate';
 import { toProfileDto } from '../users/user.service';
-import { emailSchema, loginSchema, registerSchema, resetPasswordSchema } from './auth.schemas';
+import { loginSchema, registerSchema } from './auth.schemas';
 import type { AuthService } from './auth.service';
 import {
   clearSessionCookies,
@@ -16,7 +16,7 @@ import {
 
 interface Deps {
   service: AuthService;
-  env: Pick<Env, 'COOKIE_SECURE' | 'COOKIE_SAMESITE' | 'COOKIE_DOMAIN' | 'CORS_ORIGINS'>;
+  env: Pick<Env, 'COOKIE_SECURE' | 'COOKIE_SAMESITE' | 'COOKIE_DOMAIN'>;
   authenticate: RequestHandler;
   limiter: RequestHandler;
 }
@@ -38,21 +38,6 @@ export function createAuthRouter(audience: Audience, deps: Deps): Router {
         { user: toProfileDto(profile), emailConfirmationRequired: session === null },
         201,
       );
-    });
-
-    r.post('/forgot-password', deps.limiter, validate({ body: emailSchema }), async (req, res) => {
-      await deps.service.requestPasswordReset(req.body.email, `${deps.env.CORS_ORIGINS[0]}/reset-password`);
-      sendOk(res, { sent: true });
-    });
-
-    r.post('/resend-verification', deps.limiter, validate({ body: emailSchema }), async (req, res) => {
-      await deps.service.resendVerification(req.body.email, `${deps.env.CORS_ORIGINS[0]}/verify-email`);
-      sendOk(res, { sent: true });
-    });
-
-    r.post('/reset-password', deps.limiter, validate({ body: resetPasswordSchema }), async (req, res) => {
-      await deps.service.resetPassword(req.body.accessToken, req.body.password);
-      sendOk(res, { reset: true });
     });
   }
 

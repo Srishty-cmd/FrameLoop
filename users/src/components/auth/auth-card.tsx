@@ -1,4 +1,5 @@
-import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
+import { Logo } from '@/components/layout/logo';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export function AuthCard({
   title,
@@ -12,15 +13,21 @@ export function AuthCard({
   footer: React.ReactNode;
 }) {
   return (
-    <Card className="w-full animate-fade-up rounded-[1.4rem] border-white/10 bg-surface/95 shadow-[0_24px_80px_rgba(0,0,0,0.3)]">
-        <CardHeader className="px-6 pb-4 pt-7 sm:px-8 sm:pt-8">
-          <h1 className="text-3xl font-semibold leading-tight text-white">{title}</h1>
+    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <Logo className="mb-6" />
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle className="text-2xl">{title}</CardTitle>
           <CardDescription>{description}</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6 px-6 pb-7 sm:px-8 sm:pb-8">
+        <CardContent className="space-y-6">
           {children}
           <p className="text-center text-sm text-muted-foreground">{footer}</p>
         </CardContent>
-    </Card>
+      </Card>
+      <p className="mt-6 max-w-md text-center text-xs text-muted-foreground">
+        Demo project: use a test email. No real payments or prescriptions.
+      </p>
+    </div>
   );
 }

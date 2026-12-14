@@ -108,25 +108,6 @@ export class SupabaseAuthProvider implements AuthProvider {
     await this.service.auth.admin.signOut(accessToken, 'local');
   }
 
-  async requestPasswordReset(email: string, redirectTo: string) {
-    const { error } = await this.anon.auth.resetPasswordForEmail(email, { redirectTo });
-    if (error) throw mapError(error);
-  }
-
-  async resendVerification(email: string, redirectTo: string) {
-    const { error } = await this.anon.auth.resend({
-      type: 'signup',
-      email,
-      options: { emailRedirectTo: redirectTo },
-    });
-    if (error) throw mapError(error);
-  }
-
-  async updatePassword(userId: string, password: string) {
-    const { error } = await this.service.auth.admin.updateUserById(userId, { password });
-    if (error) throw mapError(error);
-  }
-
   async ping() {
     const res = await fetch(`${this.env.SUPABASE_URL}/auth/v1/health`, {
       headers: { apikey: this.env.SUPABASE_ANON_KEY },

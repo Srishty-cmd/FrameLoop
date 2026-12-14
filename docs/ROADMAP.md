@@ -17,9 +17,7 @@ Solo developer, ~4–5 focused hours/day. Architecture as of Phase 1: Express ba
 
 ## Phase 1 — Foundation (Days 1–3) — IMPLEMENTED
 
-Phase 1 originally shipped with neutral placeholder UI while branding was pending (see DESIGN_SYSTEM.md).
-
-Phase 1.5 update: the Obsidian Monochrome customer landing page and shared authentication flow are implemented. Dashboard, marketplace, and admin designs remain pending and were not changed.
+Design note: branding and UI/UX are **pending approval**; Phase 1 UI is a neutral placeholder (see DESIGN_SYSTEM.md). The approved design is expected before Phase 2 and is a prerequisite for Phase 2 UI work.
 
 Delivered: npm-workspaces monorepo (`backend/`, `users/`, `admin/`), Express API foundation (env validation, Helmet, CORS allow-list, rate limiting, request logging, Zod validation, central error handling, `/health` + `/ready`, graceful shutdown), Supabase-backed auth (register, login, logout, refresh, session), role-based authorization, Prisma schema + migrations (`profiles`, `admin_audit_log`), deny-all RLS perimeter, storage policy + upload validation, admin provisioning script, customer and admin app shells (placeholder UI), configurable placeholder design tokens, Vitest + Playwright foundation.
 

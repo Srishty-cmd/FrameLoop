@@ -6,9 +6,9 @@ FrameLoop: AI-powered circular eyewear marketplace for India. Read `docs/` befor
 
 Phase 1 (foundation) is implemented. Work only on the phase the user has explicitly started. Do not start the next phase on your own.
 
-## Design status
+## Design status: PENDING APPROVAL
 
-The customer landing page and authentication routes use the approved Obsidian Monochrome system in `docs/DESIGN_SYSTEM.md`. Reuse it for those routes. Dashboard, marketplace and admin layouts remain pending; do not invent their designs or extend the approved scope without references.
+Branding and UI/UX are not final. Do **not** invent or finalize a logo, palette, typography, navbar, sidebar, dashboard layout or landing page, and do not add decorative UI or animations. Build functionality with minimal neutral placeholder UI, keep components modular and token-driven (`docs/DESIGN_SYSTEM.md`). The approved designs will be provided before Phase 2.
 
 ## Repository layout
 
@@ -41,7 +41,7 @@ Backend: Node, Express 5, TypeScript (strict), Prisma 7 + Supabase Postgres, Sup
 - Files `kebab-case` (backend) / `PascalCase` for React components in `admin/`; no default exports except Next.js pages/layouts.
 - Money as integer paise; display via `Intl.NumberFormat('en-IN')`.
 - Every data view has loading, empty and error states; responsive from 360 px; accessible (labels, focus, contrast).
-- Style through design tokens. Customer tokens live in `users/src/app/globals.css`. Do not mirror them into `admin/src/index.css` until the admin design is approved.
+- Style only through design tokens (no hard-coded brand colours). Tokens live in `users/src/app/globals.css` and are mirrored in `admin/src/index.css`: change both.
 - Small focused commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 
 ## Definition of done

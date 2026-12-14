@@ -27,15 +27,7 @@ interface RequestOptions {
   body?: unknown;
 }
 
-const NO_REFRESH = [
-  '/auth/login',
-  '/auth/register',
-  '/auth/refresh',
-  '/auth/logout',
-  '/auth/forgot-password',
-  '/auth/resend-verification',
-  '/auth/reset-password',
-];
+const NO_REFRESH = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
 let refreshing: Promise<boolean> | null = null;
 
 async function send(path: string, { method = 'GET', body }: RequestOptions): Promise<Response> {
