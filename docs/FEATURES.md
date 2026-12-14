@@ -1,4 +1,4 @@
-> **Design status:** page lists describe functionality only. Visual design, navigation structure and layouts are pending approval and may change.
+> **Design status:** the customer landing and authentication routes use the approved Obsidian Monochrome design. Dashboard, marketplace, and admin page designs remain pending.
 
 # FrameLoop — Features, Pages and Workflows
 
@@ -56,6 +56,7 @@ Utility: `404`, `403`, error boundary, loading skeletons.
 > Phase 1 note: authentication is mediated by the Express API (httpOnly cookies); `profiles` rows are created by the API on registration/first login (not a DB trigger); admins are provisioned by CLI only.
 
 - Supabase Auth email/password; email verification on; Google OAuth P1.
+- Password recovery, reset, and verification resend are mediated by the Express API; tokens are never stored in browser storage.
 - `profiles` row auto-created by trigger; role default `customer`.
 - Admin promoted by DB seed/SQL only — never via UI.
 - **Done when:** guest hitting `/dashboard` redirects to login; customer calling `/api/v1/admin/*` gets 403, and the admin app only accepts admin sign-ins (Phase 1: implemented).

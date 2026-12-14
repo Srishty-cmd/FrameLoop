@@ -1,14 +1,10 @@
-import { DemoBanner } from '@/components/layout/demo-banner';
-import { Footer } from '@/components/layout/footer';
 import { Navbar } from '@/components/layout/navbar';
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <DemoBanner />
+    <div className="min-h-dvh overflow-x-hidden bg-background">
       <Navbar />
       <main id="main">{children}</main>
-      <Footer />
-    </>
+    </div>
   );
 }

@@ -56,4 +56,18 @@ export class AuthService {
   async logout(accessToken: string | null): Promise<void> {
     if (accessToken) await this.provider.signOut(accessToken).catch(() => undefined);
   }
+
+  async requestPasswordReset(email: string, redirectTo: string): Promise<void> {
+    await this.provider.requestPasswordReset(email, redirectTo);
+  }
+
+  async resendVerification(email: string, redirectTo: string): Promise<void> {
+    await this.provider.resendVerification(email, redirectTo);
+  }
+
+  async resetPassword(accessToken: string, password: string): Promise<void> {
+    const identity = await this.provider.getIdentity(accessToken);
+    if (!identity) throw Errors.unauthenticated('This reset link is invalid or has expired');
+    await this.provider.updatePassword(identity.id, password);
+  }
 }

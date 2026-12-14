@@ -27,6 +27,8 @@ export class FakeAuthProvider implements AuthProvider {
   users = new Map<string, { id: string; email: string; password: string }>();
   tokens = new Map<string, string>(); // access token -> user id
   refreshTokens = new Map<string, string>();
+  passwordResetRequests: string[] = [];
+  verificationRequests: string[] = [];
   down = false;
   requireEmailConfirmation = false;
 
@@ -77,6 +79,20 @@ export class FakeAuthProvider implements AuthProvider {
 
   async signOut(token: string) {
     this.tokens.delete(token);
+  }
+
+  async requestPasswordReset(email: string) {
+    this.passwordResetRequests.push(email);
+  }
+
+  async resendVerification(email: string) {
+    this.verificationRequests.push(email);
+  }
+
+  async updatePassword(userId: string, password: string) {
+    const user = this.users.get(userId);
+    if (!user) throw Errors.unauthenticated();
+    user.password = password;
   }
 
   async ping() {

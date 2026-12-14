@@ -104,6 +104,26 @@ describe('login / session / logout', () => {
   });
 });
 
+describe('password recovery and email verification', () => {
+  it('requests password recovery and verification emails through the provider', async () => {
+    const h = buildHarness();
+    expect((await request(h.app).post('/api/v1/auth/forgot-password').send({ email: 'a@example.com' })).status).toBe(200);
+    expect((await request(h.app).post('/api/v1/auth/resend-verification').send({ email: 'a@example.com' })).status).toBe(200);
+    expect(h.auth.passwordResetRequests).toEqual(['a@example.com']);
+    expect(h.auth.verificationRequests).toEqual(['a@example.com']);
+  });
+
+  it('resets a password only with a valid recovery access token', async () => {
+    const h = buildHarness();
+    const user = await createSignedInUser(h, 'reset@example.com');
+    const invalid = await request(h.app).post('/api/v1/auth/reset-password').send({ accessToken: 'invalid-token', password: 'NewPassw0rd1' });
+    expect(invalid.status).toBe(401);
+    const valid = await request(h.app).post('/api/v1/auth/reset-password').send({ accessToken: user.token, password: 'NewPassw0rd1' });
+    expect(valid.status).toBe(200);
+    expect((await h.auth.signIn({ email: user.email, password: 'NewPassw0rd1' })).identity.id).toBe(user.id);
+  });
+});
+
 describe('protected customer routes', () => {
   it('guest gets 401', async () => {
     const h = buildHarness();

@@ -8,26 +8,37 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
+import { useGuestOnly } from '@/hooks/use-guest-only';
+import { validatePassword } from '@/lib/auth-validation';
 
 export function RegisterForm() {
   const { register } = useAuth();
   const router = useRouter();
   const [error, setError] = useState<ApiError | string | null>(null);
   const [pending, setPending] = useState(false);
-  const [confirmEmail, setConfirmEmail] = useState(false);
+  const [clientError, setClientError] = useState<string | null>(null);
+  const isGuest = useGuestOnly();
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    setClientError(null);
     setPending(true);
     const d = new FormData(e.currentTarget);
+    const password = String(d.get('password'));
+    const passwordError = validatePassword(password);
+    if (passwordError) {
+      setClientError(passwordError);
+      setPending(false);
+      return;
+    }
     try {
       const res = await register({
         fullName: String(d.get('fullName')),
         email: String(d.get('email')),
-        password: String(d.get('password')),
+        password,
       });
-      if (res.emailConfirmationRequired) setConfirmEmail(true);
+      if (res.emailConfirmationRequired) router.replace(`/verify-email?email=${encodeURIComponent(String(d.get('email')))}`);
       else router.replace('/dashboard');
     } catch (err) {
       setError(err instanceof ApiError ? err : 'Something went wrong');
@@ -36,43 +47,27 @@ export function RegisterForm() {
     }
   }
 
-  if (confirmEmail) {
-    return (
-      <AuthCard
-        title="Check your inbox"
-        description="We sent you a confirmation link."
-        footer={
-          <Link href="/login" className="font-medium text-primary hover:underline">
-            Back to log in
-          </Link>
-        }
-      >
-        <Alert variant="success">Confirm your email address, then log in to continue.</Alert>
-      </AuthCard>
-    );
-  }
-
   const api = error instanceof ApiError ? error : null;
+  const displayError = clientError ?? (typeof error === 'string' ? error : error?.message);
+  if (!isGuest) return <div className="h-96 animate-pulse rounded-[1.4rem] bg-surface" aria-label="Loading" />;
   return (
     <AuthCard
-      title="Create your account"
-      description="One account to buy, sell, exchange and donate."
+      title="Create Account"
+      description="Join FrameLoop and start your eyewear journey."
       footer={
         <>
-          Already registered?{' '}
+          Already have an account?{' '}
           <Link
             href="/login"
             className="font-medium text-primary underline-offset-4 hover:underline"
           >
-            Log in
+            Sign in
           </Link>
         </>
       }
     >
       <form onSubmit={onSubmit} className="space-y-4">
-        {error && (
-          <Alert variant="error">{typeof error === 'string' ? error : error.message}</Alert>
-        )}
+        {displayError && <Alert variant="error">{displayError}</Alert>}
         <Field
           id="fullName"
           label="Full name"
@@ -83,7 +78,7 @@ export function RegisterForm() {
         />
         <Field
           id="email"
-          label="Email"
+          label="Email address"
           type="email"
           autoComplete="email"
           required
@@ -100,8 +95,12 @@ export function RegisterForm() {
           hint="At least 8 characters, with a letter and a number."
           error={api?.fieldError('password')}
         />
+        <label className="flex cursor-pointer items-start gap-3 text-xs leading-5 text-muted-foreground">
+          <input type="checkbox" name="terms" required className="mt-1 size-4 rounded border-border accent-white" />
+          <span>I agree to the Terms of Service and Privacy Policy.</span>
+        </label>
         <Button type="submit" className="w-full" disabled={pending}>
-          {pending ? 'Creating account…' : 'Create account'}
+          {pending ? 'Creating account…' : 'Create Account'}
         </Button>
       </form>
     </AuthCard>

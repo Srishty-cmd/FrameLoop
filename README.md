@@ -4,9 +4,9 @@
 
 > Academic portfolio project. Uses **synthetic prescriptions** and **simulated payments** only. Not a medical device. AI does not certify lens power, medical suitability, UV protection or brand authenticity. Consult a licensed optometrist before using prescription eyewear.
 
-> **Branding and UI/UX are pending approval.** The interfaces are neutral placeholders for testing functionality; logo, palette, typography, navbar, sidebar, dashboard and landing designs will be supplied separately (see [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)).
+> **Customer landing and authentication design approved.** These routes use the Obsidian Monochrome system. Dashboard, marketplace and admin designs remain pending (see [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)).
 
-**Status:** Phase 1 (foundation) implemented: accounts, roles, API, both app shells. Marketplace features arrive in later phases (see [docs/ROADMAP.md](docs/ROADMAP.md)).
+**Status:** Phase 1 foundation plus the Phase 1.5 customer landing/auth experience are implemented. Marketplace features arrive in later phases (see [docs/ROADMAP.md](docs/ROADMAP.md)).
 
 ## Structure
 
@@ -117,6 +117,8 @@ Check `http://localhost:5000/health` (liveness) and `http://localhost:5000/ready
 ## How sign-in works (short version)
 
 The browser sends email and password to **our** API. The API asks Supabase Auth to verify them and stores the resulting tokens in **httpOnly cookies**, which JavaScript cannot read. On every request the API validates the session with Supabase and loads the user's **role from our own database**, never from anything the browser sends. Customers and admins use separate cookies and separate login endpoints, and no endpoint can create an admin. Full explanation: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+Customer auth routes are `/login`, `/register`, `/forgot-password`, `/reset-password`, and `/verify-email`. Password-reset and verification emails require a configured Supabase project and its email redirect settings.
 
 ## Documentation
 

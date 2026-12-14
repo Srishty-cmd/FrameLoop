@@ -1,15 +1,18 @@
 # FrameLoop — Design System
 
-> **STATUS: BRANDING AND UI/UX DESIGN PENDING APPROVAL.**
-> The logo, colour palette, typography, brand identity, navbar, sidebar, dashboard layouts and landing page are **not final**. The current interface is a deliberately minimal, neutral **placeholder** used only to test functionality. The approved visual identity and UI designs will be provided before Phase 2. Do not treat anything in the apps' current look as a design decision.
+> **STATUS: CUSTOMER LANDING AND AUTH DESIGN APPROVED.**
+> The Obsidian Monochrome identity now applies to the customer landing page and authentication flow. Customer dashboard, marketplace pages, and the admin application remain outside this approval and must not be redesigned without supplied references.
 
-## What exists now (technical scaffolding only)
+## Approved customer foundation
 
-- **Configurable tokens, placeholder values.** Colours, radius and font stack are CSS variables in `users/src/app/globals.css`, mirrored in `admin/src/index.css` (keep both in sync). Names are stable (`--background`, `--foreground`, `--surface`, `--muted`, `--muted-foreground`, `--border`, `--primary`, `--primary-hover`, `--primary-foreground`, `--accent`, `--accent-soft`, `--destructive`, `--success`, `--warning`, `--ring`, `--radius`). Tailwind utilities (`bg-primary`, `text-muted-foreground`, …) read them through `@theme inline`. Values are neutral greys; **re-skinning means editing these variables only** (and adding fonts when approved).
-- **Fonts:** system font stack only (no web fonts loaded). Typography choices pending.
+- **Tokens.** The customer app uses `#121212` background, `#1A1A1A` secondary background, `#1C1C1C` surface, `#242424` inputs, `#333333` borders, `#A3A3A3` muted text, `#D4D4D4` body text, and white primary controls. Values live in `users/src/app/globals.css` and feed Tailwind utilities through `@theme inline`.
+- **Typography:** Manrope for headings and brand communication; Inter for body copy, navigation, controls, and form fields, loaded through `next/font`.
+- **Approved routes:** `/`, `/login`, `/register`, `/forgot-password`, `/reset-password`, and `/verify-email`.
+- **Shared auth composition:** desktop split visual/form layout, one reusable auth card, and a form-first mobile layout.
+- **Assets:** local assets live under `users/public/branding` and `users/public/images`; product photography uses optimized WebP and `next/image`.
 - **Reusable UI primitives** (shadcn-style, copied into each app): `Button`, `Input`, `Label`, `Card`, `Skeleton`, `Alert` in `src/components/ui/`. They use tokens only, no hard-coded colours, so they restyle automatically.
-- **Placeholder layout components** (functional, unstyled, easy to replace): `Logo` (plain text), `Navbar`, `Footer`, `DemoBanner`, `DashboardShell` in `users/`; `AdminLayout`, `ProtectedRoute` in `admin/`. Layout components contain navigation logic and auth guards; visual structure can be replaced without touching pages.
-- **Not included by decision:** animations, decorative imagery, gradients, final iconography, dark mode.
+- **Reusable layout components:** `Logo`, `Navbar`, `LandingHero`, `AuthLayout`, `AuthCard`, form fields, and password visibility controls.
+- **Motion:** only short CSS entrance/focus transitions, disabled by `prefers-reduced-motion`.
 - `users/components.json` is present so the shadcn CLI can add components later.
 
 ## Rules that stay regardless of the final design
@@ -23,13 +26,13 @@ These come from the product requirements, not from branding.
 - **Formatting:** rupees via `Intl.NumberFormat('en-IN')` (e.g. ₹1,499); money stored as integer paise.
 - **Admin separate from customer UI:** different app, visually distinguishable navigation.
 
-## Planned domain components (design pending)
+## Planned domain components (design still pending)
 
 `ListingCard`, `ConditionBadge` (A-D), `MatchBadge` (strong / possible / not suitable, always icon + text), `MatchBreakdown`, `RxForm` (confidence highlighting), `AiSuggestedField`, `PassportCard`, `TrustBadge`, `DisclaimerBanner`, `StatusStepper`, `EmptyState`, `ErrorState`, `AdminTable`. Their visual design will follow the approved identity.
 
-## Handover checklist for the approved design
+## Handover checklist for future approved screens
 
-1. Replace token values in both CSS files (and add approved fonts).
-2. Replace `Logo`, `Navbar`, `Footer`, `DashboardShell`, `AdminLayout` and the landing page (`users/src/app/(public)/page.tsx`).
-3. Restyle primitives in `src/components/ui/` if the design needs variants.
-4. Re-run `npm run lint && npm run typecheck && npm run test && npm run build`, and the Playwright smoke tests.
+1. Reuse the customer tokens and typography unless a supplied design explicitly extends them.
+2. Keep dashboard and domain components modular; do not copy landing/auth markup into later pages.
+3. Do not apply customer tokens to `admin/` until an admin design is approved.
+4. Re-run `npm run lint && npm run typecheck && npm run test && npm run build`, plus Playwright viewport checks.
