@@ -14,7 +14,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:status": "prisma migrate status",
-    "admin:provision": "tsx scripts/provision-admin.ts"
+    "admin:provision": "tsx scripts/provision-admin.ts",
+    "db:seed:dev": "tsx scripts/seed-dev-listings.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

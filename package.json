@@ -22,7 +22,10 @@
     "format:check": "prettier --check .",
     "db:generate": "npm run db:generate -w backend",
     "db:migrate": "npm run db:migrate -w backend",
-    "admin:provision": "npm run admin:provision -w backend --"
+    "admin:provision": "npm run admin:provision -w backend --",
+    "local:up": "sh backend/supabase/local/up.sh",
+    "local:down": "docker compose -f backend/supabase/local/docker-compose.yml down",
+    "db:seed:dev": "npm run db:seed:dev -w backend"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
