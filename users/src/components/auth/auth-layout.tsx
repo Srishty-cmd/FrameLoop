@@ -5,9 +5,9 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <main className="grid min-h-dvh bg-background lg:grid-cols-2">
       <section className="relative hidden min-h-dvh overflow-hidden lg:block" aria-label="FrameLoop eyewear">
-        <Image src="/images/auth/eyewear-auth.webp" alt="Black eyeglasses displayed on a stone pedestal" fill priority sizes="50vw" className="object-cover object-center" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/45" />
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent to-background/30" />
+        <div className="absolute inset-x-0 bottom-0 aspect-[4/3]">
+          <Image src="/images/auth/eyewear-auth.webp" alt="Black eyeglasses displayed on a stone pedestal" fill priority quality={90} sizes="50vw" className="blend-edges object-cover object-center [--fade-t:30%]" />
+        </div>
         <Logo className="absolute left-12 top-10 z-10 w-40" />
         <div className="absolute left-12 top-[24%] z-10 max-w-md animate-fade-up xl:left-16">
           <h2 className="text-4xl font-semibold leading-[1.05] text-white xl:text-5xl">Exchange &amp; Reuse<br/><span className="text-muted-foreground">Your Eyewear</span></h2>

@@ -93,3 +93,20 @@
 
 .animate-fade-up { animation: fade-up 650ms ease-out both; }
 .animate-reveal { animation: reveal 900ms ease-out both; }
+
+/* Decorative studio photography only (never seller-uploaded photos): fades the photo's own near-black
+   backdrop into the page background so no rectangular edge is visible. Fade sizes are tunable per use. */
+.blend-edges {
+  --fade-l: 12%;
+  --fade-r: 4%;
+  --fade-t: 14%;
+  --fade-b: 8%;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent);
+  mask-composite: intersect;
+}

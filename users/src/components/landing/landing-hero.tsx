@@ -16,9 +16,8 @@ export function LandingHero() {
             <button type="button" disabled title="The marketplace guide arrives in Phase 2" className="inline-flex min-h-12 cursor-not-allowed items-center gap-3 rounded-full px-2 text-sm font-semibold text-muted-foreground"><span className="grid size-10 place-items-center rounded-full border border-white/30" aria-hidden>i</span> How It Works <span className="sr-only">— coming soon</span></button>
           </div>
         </div>
-        <div className="relative min-h-[360px] animate-reveal sm:min-h-[480px] lg:h-[min(72vh,720px)]">
-          <Image src="/images/landing/eyewear-hero.webp" alt="Glossy black eyeglasses on a dark stone pedestal" fill priority sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover object-[66%_center] lg:object-center" />
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-transparent to-transparent lg:-left-1" />
+        <div className="relative min-h-[360px] animate-reveal sm:min-h-[480px] lg:aspect-[5/4] lg:min-h-0">
+          <Image src="/images/landing/eyewear-hero.webp" alt="Glossy black eyeglasses on a dark stone pedestal" fill priority quality={90} sizes="(max-width: 1024px) 100vw, 55vw" className="blend-edges object-cover object-right [--fade-r:6%]" />
         </div>
       </div>
     </section>
