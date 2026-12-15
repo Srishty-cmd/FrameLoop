@@ -25,6 +25,7 @@ export class ApiError extends Error {
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
+  signal?: AbortSignal;
 }
 
 const NO_REFRESH = [
@@ -38,13 +39,14 @@ const NO_REFRESH = [
 ];
 let refreshing: Promise<boolean> | null = null;
 
-async function send(path: string, { method = 'GET', body }: RequestOptions): Promise<Response> {
+async function send(path: string, { method = 'GET', body, signal }: RequestOptions): Promise<Response> {
   try {
     return await fetch(`${API_URL}${path}`, {
       method,
       credentials: 'include',
       headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
       body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal,
     });
   } catch {
     throw new ApiError(0, 'NETWORK_ERROR', 'Cannot reach the FrameLoop server. Please try again.');

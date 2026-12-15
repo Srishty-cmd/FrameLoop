@@ -26,6 +26,45 @@ enum AccountStatus {
   @@map("account_status")
 }
 
+enum EyewearCategory {
+  RX_SPECTACLES
+  RX_SUNGLASSES
+  SUNGLASSES
+  OPTICAL_FRAME
+  FASHION
+
+  @@map("eyewear_category")
+}
+
+enum ConditionGrade {
+  A
+  B
+  C
+  D
+
+  @@map("condition_grade")
+}
+
+enum ListingMode {
+  SALE
+  EXCHANGE
+  DONATION
+
+  @@map("listing_mode")
+}
+
+enum ListingStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  RESERVED
+  CLOSED
+  REJECTED
+  REMOVED
+
+  @@map("listing_status")
+}
+
 /// One row per Supabase Auth user. `id` equals auth.users.id (FK added in migration SQL).
 /// `role` is the ONLY source of truth for authorization; never read from JWT metadata.
 model Profile {
@@ -42,10 +81,40 @@ model Profile {
   updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   auditLogs AdminAuditLog[]
+  listings  Listing[]
 
   @@index([role])
   @@index([status])
   @@map("profiles")
+}
+
+model Listing {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sellerId    String           @map("seller_id") @db.Uuid
+  category    EyewearCategory
+  modes       ListingMode[]    @default([])
+  status      ListingStatus    @default(DRAFT)
+  title       String
+  description String
+  brand       String
+  model       String?
+  frameShape  String?          @map("frame_shape")
+  frameSize   String?          @map("frame_size")
+  lensType    String?          @map("lens_type")
+  condition   ConditionGrade
+  pricePaise  Int?             @map("price_paise")
+  imagePath   String?          @map("image_path")
+  publishedAt DateTime?        @map("published_at") @db.Timestamptz(6)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  seller Profile @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([category, status])
+  @@index([sellerId])
+  @@index([pricePaise])
+  @@map("listings")
 }
 
 /// Append-only record of privileged actions (e.g. admin provisioning).

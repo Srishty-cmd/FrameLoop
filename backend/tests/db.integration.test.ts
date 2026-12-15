@@ -92,15 +92,15 @@ describe.skipIf(!url)('database (real PostgreSQL)', () => {
 
   it('has RLS enabled on all tables', async () => {
     const rows = await db.$queryRawUnsafe<{ relname: string; relrowsecurity: boolean }[]>(
-      `SELECT relname, relrowsecurity FROM pg_class WHERE relname IN ('profiles','admin_audit_log') AND relkind='r'`,
+      `SELECT relname, relrowsecurity FROM pg_class WHERE relname IN ('profiles','admin_audit_log','listings') AND relkind='r'`,
     );
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(3);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 
   for (const role of ['anon', 'authenticated']) {
     it(`denies direct access to profiles and audit log for the ${role} role`, async () => {
-      for (const table of ['profiles', 'admin_audit_log']) {
+      for (const table of ['profiles', 'admin_audit_log', 'listings']) {
         await expect(
           db.$transaction(async (tx) => {
             await tx.$executeRawUnsafe(`SET LOCAL ROLE ${role}`);

@@ -1,0 +1,2 @@
+'use client';
+export default function MarketplaceError({ reset }: { error: Error; reset: () => void }) { return <div role="alert" className="rounded-2xl border border-border bg-surface p-8 text-center"><h1 className="text-lg font-semibold">Marketplace could not open</h1><p className="mt-2 text-sm text-muted-foreground">Please retry this page.</p><button type="button" onClick={reset} className="mt-5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black">Retry</button></div>; }

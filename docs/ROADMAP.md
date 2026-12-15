@@ -15,6 +15,12 @@ Solo developer, ~4–5 focused hours/day. Architecture as of Phase 1: Express ba
 | 8     | 18–19 | Admin panel completion, audit, reports, security hardening            |
 | 9     | 20–21 | Testing, seed/demo data, polish, README, deploy, demo script          |
 
+## Phase 2A — Marketplace UI and customer navigation — IMPLEMENTED
+
+Delivered: reusable authenticated customer layout, desktop navigation rail and mobile navigation, central route configuration, `/marketplace` search/categories/filter drawer/sort/pagination, responsive product cards and detail pages, read-only published-listing API, minimum `listings` schema with deny-all RLS, optimized synthetic development imagery, and explicit pending pages for later customer modules.
+
+Intentionally pending: listing creation/moderation, image uploads, wishlist persistence, buy/exchange/donation workflows, prescription matching, AI listing assistance, notifications, messaging, and dashboard redesign. The migration is committed but is not applied automatically to any database.
+
 ## Phase 1 — Foundation (Days 1–3) — IMPLEMENTED
 
 Phase 1 originally shipped with neutral placeholder UI while branding was pending (see DESIGN_SYSTEM.md).

@@ -6,6 +6,12 @@ import type { AuthIdentity, AuthProvider, AuthSession } from '../src/integration
 import { AppError, Errors } from '../src/lib/errors';
 import { createLogger } from '../src/lib/logger';
 import type {
+  ListingRecord,
+  MarketplacePage,
+  MarketplaceRepository,
+} from '../src/modules/marketplace/marketplace.repository';
+import type { MarketplaceQueryInput } from '../src/modules/marketplace/marketplace.schemas';
+import type {
   ProfilePatch,
   ProfileRecord,
   ProfileRepository,
@@ -152,10 +158,45 @@ export class InMemoryProfiles implements ProfileRepository {
   }
 }
 
+export class InMemoryMarketplace implements MarketplaceRepository {
+  rows: ListingRecord[] = [];
+
+  async findPublished(query: MarketplaceQueryInput): Promise<MarketplacePage> {
+    let items = this.rows.filter((row) => {
+      if (query.q) {
+          const category = { RX_SPECTACLES: 'spectacles prescription eyewear', RX_SUNGLASSES: 'prescription sunglasses', SUNGLASSES: 'sunglasses', OPTICAL_FRAME: 'optical frames', FASHION: 'fashion eyewear' }[row.category];
+          const haystack = [row.title, row.brand, row.model, row.frameShape, category].join(' ').toLowerCase();
+        if (!haystack.includes(query.q.toLowerCase())) return false;
+      }
+        const categoryMap = { 'rx-spectacles': 'RX_SPECTACLES', 'rx-sunglasses': 'RX_SUNGLASSES', sunglasses: 'SUNGLASSES', frames: 'OPTICAL_FRAME', 'fashion-eyewear': 'FASHION' } as const;
+        const modeMap = { buy: 'SALE', exchange: 'EXCHANGE', donation: 'DONATION' } as const;
+        if (query.category && row.category !== categoryMap[query.category]) return false;
+        if (query.mode && !row.modes.includes(modeMap[query.mode])) return false;
+      if (query.condition && row.condition !== query.condition) return false;
+      if (query.brand && row.brand.toLowerCase() !== query.brand.toLowerCase()) return false;
+        if (query.frameShape && row.frameShape?.toLowerCase() !== query.frameShape.toLowerCase()) return false;
+        if (query.frameSize && row.frameSize?.toLowerCase() !== query.frameSize.toLowerCase()) return false;
+        if (query.lensType && row.lensType?.toLowerCase() !== query.lensType.toLowerCase()) return false;
+      if (query.minPrice !== undefined && (row.pricePaise ?? -1) < query.minPrice) return false;
+      if (query.maxPrice !== undefined && (row.pricePaise ?? Infinity) > query.maxPrice) return false;
+      return true;
+    });
+    if (query.sort === 'price-asc') items = [...items].sort((a, b) => (a.pricePaise ?? Infinity) - (b.pricePaise ?? Infinity));
+    if (query.sort === 'price-desc') items = [...items].sort((a, b) => (b.pricePaise ?? -1) - (a.pricePaise ?? -1));
+    const total = items.length;
+    return { items: items.slice((query.page - 1) * query.limit, query.page * query.limit), total };
+  }
+
+  async findPublishedById(id: string) {
+    return this.rows.find((row) => row.id === id) ?? null;
+  }
+}
+
 export interface Harness {
   app: Express;
   auth: FakeAuthProvider;
   profiles: InMemoryProfiles;
+  marketplace: InMemoryMarketplace;
   env: Env;
 }
 
@@ -165,14 +206,16 @@ export function buildHarness(
   const env = testEnv(opts.envOver);
   const auth = new FakeAuthProvider();
   const profiles = new InMemoryProfiles();
+  const marketplace = new InMemoryMarketplace();
   const app = createApp({
     env,
     logger: createLogger(env),
     auth,
     profiles,
+    marketplace,
     rateLimits: { globalMax: opts.globalMax ?? 10_000, authMax: opts.authMax ?? 10_000 },
   });
-  return { app, auth, profiles, env };
+  return { app, auth, profiles, marketplace, env };
 }
 
 /** Creates an auth user + profile and returns a valid access token. */

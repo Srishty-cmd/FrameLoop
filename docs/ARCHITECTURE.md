@@ -2,7 +2,7 @@
 
 > Updated in Phase 1. The Phase 0 plan was a single Next.js app with Server Actions. The finalized architecture is a **modular monolith backend (Express)** with **two separate frontends**, one Git repository. See "Decisions log" for what changed and why.
 
-> **Design status:** branding and UI/UX are pending approval; frontends use neutral placeholder interfaces. This does not affect the technical architecture.
+> **Design status:** landing/auth and the Phase 2A customer marketplace/navigation are approved. Dashboard content and admin UI remain pending.
 
 ## 1. System overview
 
@@ -56,6 +56,12 @@ FrameLoop/
 ```
 
 Backend layering inside a module: **routes (HTTP) → service (rules + authorization) → repository (database)**. Services depend on interfaces (`ProfileRepository`, `AuthProvider`), which is what makes authorization unit-testable without a database or network.
+
+### Phase 2A marketplace boundary
+
+The customer app keeps URL state in the marketplace route and calls the central cookie-aware API client through `marketplace.service.ts`; display types and fetching state are separate. `CustomerLayout` owns navigation/auth UX and is shared by every route in the `(customer)` group, while the existing dashboard shell composes the same layout during route migration.
+
+The backend exposes read-only `GET /api/v1/marketplace` and `GET /api/v1/marketplace/:id`. Zod validates all filters, sorting, and pagination. The repository always constrains results/details to `PUBLISHED`; DTO mapping omits seller identity and private contact/prescription data. Write workflows remain absent in Phase 2A.
 
 ## 3. Technology choices
 

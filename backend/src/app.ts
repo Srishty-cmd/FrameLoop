@@ -20,6 +20,9 @@ import {
 import { createAdminRouter } from './modules/admin/admin.routes';
 import { createAuthRouter } from './modules/auth/auth.routes';
 import { AuthService } from './modules/auth/auth.service';
+import { createMarketplaceRouter } from './modules/marketplace/marketplace.routes';
+import type { MarketplaceRepository } from './modules/marketplace/marketplace.repository';
+import { MarketplaceService } from './modules/marketplace/marketplace.service';
 import type { ProfileRepository } from './modules/users/profile.repository';
 import { createUserRouter } from './modules/users/user.routes';
 import { UserService } from './modules/users/user.service';
@@ -29,11 +32,12 @@ export interface AppDeps {
   logger: Logger;
   auth: AuthProvider;
   profiles: ProfileRepository;
+  marketplace: MarketplaceRepository;
   rateLimits?: RateLimitConfig;
 }
 
 export function createApp(deps: AppDeps): Express {
-  const { env, logger, auth, profiles } = deps;
+  const { env, logger, auth, profiles, marketplace } = deps;
   const limits = deps.rateLimits ?? defaultRateLimits;
 
   const app = express();
@@ -115,6 +119,7 @@ export function createApp(deps: AppDeps): Express {
     '/users',
     createUserRouter({ authenticate: authenticate('customer'), users: userService }),
   );
+  api.use('/marketplace', createMarketplaceRouter(new MarketplaceService(marketplace)));
 
   // Admin API: separate cookie audience + ADMIN role required on everything except its own login.
   const adminGuard = [authenticate('admin'), requireRole('ADMIN')];

@@ -2,7 +2,7 @@
 
 Supabase PostgreSQL accessed through **Prisma 7** from the Express backend. Schema source of truth: `backend/prisma/schema.prisma`; history in `backend/prisma/migrations/`. UUID primary keys, `created_at/updated_at timestamptz`. Money in integer paise (`price_paise`).
 
-> **Phase 1 status:** only `profiles` and `admin_audit_log` exist (section 0). Everything else below is the planned design for later phases, kept consistent with it. **Phase 1 change:** access control is enforced by the Express API, not by per-user RLS policies (see section 4).
+> **Phase 2A status:** `profiles`, `admin_audit_log`, and the minimum read-only marketplace `listings` table are implemented. Everything else below remains planned. Access control is enforced by the Express API, with deny-all RLS as the direct-access perimeter (see section 4).
 
 ## 0. Implemented in Phase 1
 
@@ -12,6 +12,10 @@ Supabase PostgreSQL accessed through **Prisma 7** from the Express backend. Sche
 | `admin_audit_log` | `id uuid default gen_random_uuid()`, `actor_id? FK profiles ON DELETE SET NULL`, `action`, `target_type`, `target_id?`, `meta jsonb`, `created_at`                                                                        | Written by the provisioning script; read-only for the future admin UI                         |
 
 Enums: `user_role` (CUSTOMER, ADMIN), `account_status` (ACTIVE, SUSPENDED). Migrations: `20261211000100_init_profiles` (tables, indexes) and `20261211000200_rls_deny_by_default` (RLS, privilege revocation, FK to `auth.users`, CHECK constraints). The FK to `auth.users` is created conditionally so migrations also run on a plain PostgreSQL shadow database.
+
+### Implemented in Phase 2A
+
+Migration `20261215000100_marketplace_listings` adds `listings` and the uppercase category, condition, mode, and status enums. The minimal retrieval model includes seller ownership, multi-mode listing actions, publication state, title/description/brand/model, filterable frame/lens fields, integer-paise price, one image path, and timestamps. It enforces non-empty modes, donation exclusivity, price constraints, indexes published/category/seller queries, enables RLS, and revokes `anon`/`authenticated` access. Only published rows are exposed by the read API; seller identity is not returned.
 
 Naming note: the planned-design sections below use lowercase enum labels for readability; the implemented enums use UPPERCASE labels (`CUSTOMER`, `ADMIN`) and later enums should follow that.
 

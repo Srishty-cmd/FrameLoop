@@ -1,10 +1,16 @@
-> **Design status:** the customer landing and authentication routes use the approved Obsidian Monochrome design. Dashboard, marketplace, and admin page designs remain pending.
+> **Design status:** customer landing, authentication, shared customer navigation, and marketplace routes use the approved Obsidian Monochrome design. Dashboard content and admin design remain pending.
 
 # FrameLoop — Features, Pages and Workflows
 
 Priority: **P0** = MVP must, **P1** = should (if time), **P2** = stretch.
 
 ## 1. Page inventory
+
+### Phase 2A authenticated customer navigation
+
+`/dashboard`, `/marketplace`, `/sell`, `/exchange`, `/donate`, `/wishlist`, `/orders`, `/ai-studio`, `/messages`, and `/settings` share the customer layout. `/marketplace` and `/marketplace/[id]` are implemented; the remaining new module routes are explicitly labelled pending except the pre-existing dashboard/profile pages. `/prescription-match` is navigation-only and makes no fabricated match or medical-suitability claim.
+
+The Phase 2A marketplace supports debounced search, URL-synchronized categories and filters, server sorting/pagination, total counts, listing details, responsive cards, and loading/empty/error states. Wishlist persistence, listing creation, transactions, messaging, and prescription matching remain assigned to later phases; their controls are disabled or pending.
 
 ### Public (Guest)
 

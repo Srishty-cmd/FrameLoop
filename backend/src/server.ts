@@ -8,6 +8,7 @@ import {
   createServiceClient,
 } from './integrations/supabase';
 import { createLogger } from './lib/logger';
+import { PrismaMarketplaceRepository } from './modules/marketplace/marketplace.repository';
 import { PrismaProfileRepository } from './modules/users/profile.repository';
 
 function main() {
@@ -22,7 +23,13 @@ function main() {
   const logger = createLogger(env);
   const prisma = createPrisma(env);
   const auth = new SupabaseAuthProvider(createAnonClient(env), createServiceClient(env), env);
-  const app = createApp({ env, logger, auth, profiles: new PrismaProfileRepository(prisma) });
+  const app = createApp({
+    env,
+    logger,
+    auth,
+    profiles: new PrismaProfileRepository(prisma),
+    marketplace: new PrismaMarketplaceRepository(prisma),
+  });
 
   const server = app.listen(env.PORT, () => {
     logger.info(`FrameLoop API listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);
