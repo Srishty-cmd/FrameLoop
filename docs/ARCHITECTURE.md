@@ -63,6 +63,8 @@ The customer app keeps URL state in the marketplace route and calls the central 
 
 The backend exposes read-only `GET /api/v1/marketplace` and `GET /api/v1/marketplace/:id`. Zod validates all filters, sorting, and pagination. The repository always constrains results/details to `PUBLISHED`; DTO mapping omits seller identity and private contact/prescription data. Write workflows remain absent in Phase 2A.
 
+Phase 2B extends the existing detail endpoint rather than introducing another route. Its DTO adds gallery paths, declared product attributes, public seller display name/city, and structured seller-declared lens values. Email, phone, seller id, source prescription documents, and internal status data are omitted. Frontend detail fetching lives in `use-product-details.ts`; the page composes focused gallery, information, specification, prescription, action, and seller-detail components.
+
 ## 3. Technology choices
 
 | Concern             | Choice                                                                                | Reason                                               |

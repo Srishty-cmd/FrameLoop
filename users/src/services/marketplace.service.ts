@@ -1,5 +1,5 @@
 import { api } from '@/lib/api';
-import type { MarketplaceListing, MarketplaceParams, MarketplaceResponse } from '@/types/marketplace.types';
+import type { MarketplaceListingDetail, MarketplaceParams, MarketplaceResponse } from '@/types/marketplace.types';
 
 const queryString = (params: MarketplaceParams) => {
   const query = new URLSearchParams();
@@ -14,6 +14,6 @@ export const marketplaceService = {
     return api<MarketplaceResponse>(`/marketplace?${queryString(params)}`, { signal });
   },
   detail(id: string, signal?: AbortSignal) {
-    return api<MarketplaceListing>(`/marketplace/${encodeURIComponent(id)}`, { signal });
+    return api<MarketplaceListingDetail>(`/marketplace/${encodeURIComponent(id)}`, { signal });
   },
 };

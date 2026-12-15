@@ -11,14 +11,41 @@ export interface MarketplaceListing {
   description: string;
   brand: string;
   model: string | null;
+  frameMaterial: string | null;
   frameShape: string | null;
   frameSize: string | null;
   lensType: string | null;
+  colour: string | null;
   condition: ListingCondition;
   conditionLabel: string;
   pricePaise: number | null;
+  originalPricePaise: number | null;
   imageUrl: string | null;
   publishedAt: string | null;
+}
+
+export interface PrescriptionEye {
+  sph: string | null;
+  cyl: string | null;
+  axis: number | null;
+  add: string | null;
+  prism: string | null;
+  base: string | null;
+}
+
+export interface MarketplaceListingDetail extends MarketplaceListing {
+  categoryLabel: string;
+  images: string[];
+  conditionNotes: string | null;
+  accessories: string | null;
+  deliveryOptions: string | null;
+  seller: { displayName: string; city: string | null };
+  prescription: {
+    right: PrescriptionEye;
+    left: PrescriptionEye;
+    pupillaryDistance: string | null;
+    source: 'seller-declared';
+  } | null;
 }
 
 export interface MarketplaceResponse {

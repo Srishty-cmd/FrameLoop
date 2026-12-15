@@ -10,13 +10,39 @@ export interface ListingRecord {
   description: string;
   brand: string;
   model: string | null;
+  frameMaterial: string | null;
   frameShape: string | null;
   frameSize: string | null;
   lensType: string | null;
+  colour: string | null;
   condition: 'A' | 'B' | 'C' | 'D';
+  conditionNotes: string | null;
+  accessories: string | null;
+  deliveryOptions: string | null;
   pricePaise: number | null;
+  originalPricePaise: number | null;
   imagePath: string | null;
+  imagePaths: string[];
+  rightSph: Numeric | null;
+  rightCyl: Numeric | null;
+  rightAxis: number | null;
+  rightAdd: Numeric | null;
+  rightPrism: string | null;
+  rightBase: string | null;
+  leftSph: Numeric | null;
+  leftCyl: Numeric | null;
+  leftAxis: number | null;
+  leftAdd: Numeric | null;
+  leftPrism: string | null;
+  leftBase: string | null;
+  pupillaryDistance: Numeric | null;
   publishedAt: Date | null;
+}
+
+type Numeric = number | { toString(): string };
+
+export interface ListingDetailRecord extends ListingRecord {
+  seller: { fullName: string; city: string | null };
 }
 
 export interface MarketplacePage {
@@ -26,7 +52,7 @@ export interface MarketplacePage {
 
 export interface MarketplaceRepository {
   findPublished(query: MarketplaceQueryInput): Promise<MarketplacePage>;
-  findPublishedById(id: string): Promise<ListingRecord | null>;
+  findPublishedById(id: string): Promise<ListingDetailRecord | null>;
 }
 
 const categoryMap = {
@@ -94,6 +120,9 @@ export class PrismaMarketplaceRepository implements MarketplaceRepository {
   }
 
   findPublishedById(id: string) {
-    return this.db.listing.findFirst({ where: { id, status: 'PUBLISHED' } });
+    return this.db.listing.findFirst({
+      where: { id, status: 'PUBLISHED' },
+      include: { seller: { select: { fullName: true, city: true } } },
+    });
   }
 }

@@ -98,12 +98,32 @@ model Listing {
   description String
   brand       String
   model       String?
+  frameMaterial String?          @map("frame_material")
   frameShape  String?          @map("frame_shape")
   frameSize   String?          @map("frame_size")
   lensType    String?          @map("lens_type")
+  colour      String?
   condition   ConditionGrade
+  conditionNotes String?        @map("condition_notes")
+  accessories String?
+  deliveryOptions String?       @map("delivery_options")
   pricePaise  Int?             @map("price_paise")
+  originalPricePaise Int?       @map("original_price_paise")
   imagePath   String?          @map("image_path")
+  imagePaths  String[]         @default([]) @map("image_paths")
+  rightSph    Decimal?         @map("right_sph") @db.Decimal(4, 2)
+  rightCyl    Decimal?         @map("right_cyl") @db.Decimal(4, 2)
+  rightAxis   Int?             @map("right_axis")
+  rightAdd    Decimal?         @map("right_add") @db.Decimal(3, 2)
+  rightPrism  String?          @map("right_prism")
+  rightBase   String?          @map("right_base")
+  leftSph     Decimal?         @map("left_sph") @db.Decimal(4, 2)
+  leftCyl     Decimal?         @map("left_cyl") @db.Decimal(4, 2)
+  leftAxis    Int?             @map("left_axis")
+  leftAdd     Decimal?         @map("left_add") @db.Decimal(3, 2)
+  leftPrism   String?          @map("left_prism")
+  leftBase    String?          @map("left_base")
+  pupillaryDistance Decimal?   @map("pupillary_distance") @db.Decimal(4, 1)
   publishedAt DateTime?        @map("published_at") @db.Timestamptz(6)
   createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)

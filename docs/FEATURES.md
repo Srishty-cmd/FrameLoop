@@ -12,6 +12,10 @@ Priority: **P0** = MVP must, **P1** = should (if time), **P2** = stretch.
 
 The Phase 2A marketplace supports debounced search, URL-synchronized categories and filters, server sorting/pagination, total counts, listing details, responsive cards, and loading/empty/error states. Wishlist persistence, listing creation, transactions, messaging, and prescription matching remain assigned to later phases; their controls are disabled or pending.
 
+### Phase 2B product details
+
+`/marketplace/[id]` now provides a responsive image gallery, declared price comparison, category-specific specifications, public seller display name/city, disclosures, allowed transaction modes, sharing, and seller-declared lens information when the category is powered. `/marketplace/[id]/prescription` provides the complete declared values and safety notice without exposing a private prescription document. Browse-state return links are carried from product cards. Wishlist/report persistence and transaction actions remain explicitly pending.
+
 ### Public (Guest)
 
 | Route                                   | Purpose                                        | Pri |

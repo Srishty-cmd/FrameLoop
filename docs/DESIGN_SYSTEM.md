@@ -1,7 +1,7 @@
 # FrameLoop — Design System
 
-> **STATUS: CUSTOMER LANDING, AUTH, AND PHASE 2A MARKETPLACE DESIGN APPROVED.**
-> The Obsidian Monochrome identity applies to the customer landing page, authentication flow, shared customer navigation, and marketplace. Dashboard content and the admin application remain outside this approval.
+> **STATUS: CUSTOMER LANDING, AUTH, MARKETPLACE, AND PHASE 2B PRODUCT DETAILS APPROVED.**
+> The Obsidian Monochrome identity applies to the customer landing page, authentication flow, shared customer navigation, marketplace, and product details. Dashboard content and the admin application remain outside this approval.
 
 ## Approved customer foundation
 
@@ -37,6 +37,14 @@ These come from the product requirements, not from branding.
 ## Planned domain components (design still pending)
 
 `ListingCard`, `ConditionBadge` (A-D), `MatchBadge` (strong / possible / not suitable, always icon + text), `MatchBreakdown`, `RxForm` (confidence highlighting), `AiSuggestedField`, `PassportCard`, `TrustBadge`, `DisclaimerBanner`, `StatusStepper`, `EmptyState`, `ErrorState`, `AdminTable`. Their visual design will follow the approved identity.
+
+## Phase 2B product details
+
+- `/marketplace/[id]` uses a balanced two-column desktop layout and a gallery-first single-column mobile layout inside the unchanged customer shell.
+- The gallery has a bordered 4:3 main image, compact thumbnails, keyboard navigation, missing-image fallback, and an accessible enlarged viewer.
+- Product metadata stays in one information column: price, optional declared original price/savings, relevant specifications, seller-declared Rx summary, dynamic pending actions, and one collapsible additional-details section.
+- Wishlist/report persistence and all transactions remain visibly pending. Share uses native sharing with a copy-link fallback.
+- Prescription values are labelled seller-declared and include the professional-confirmation safety notice; private source documents are never displayed.
 
 ## Handover checklist for future approved screens
 

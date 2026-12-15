@@ -17,6 +17,8 @@ Enums: `user_role` (CUSTOMER, ADMIN), `account_status` (ACTIVE, SUSPENDED). Migr
 
 Migration `20261215000100_marketplace_listings` adds `listings` and the uppercase category, condition, mode, and status enums. The minimal retrieval model includes seller ownership, multi-mode listing actions, publication state, title/description/brand/model, filterable frame/lens fields, integer-paise price, one image path, and timestamps. It enforces non-empty modes, donation exclusivity, price constraints, indexes published/category/seller queries, enables RLS, and revokes `anon`/`authenticated` access. Only published rows are exposed by the read API; seller identity is not returned.
 
+Migration `20261215000200_product_details` additively extends `listings` with gallery paths, frame material/colour, condition/accessory/delivery disclosures, optional declared original price, and optional per-eye seller-declared lens values plus PD. Numeric ranges are constrained in SQL. The existing table retains deny-all RLS; no prescription document path or patient identity is stored in these public listing fields. The public detail DTO exposes only the seller display name and city from `profiles`.
+
 Naming note: the planned-design sections below use lowercase enum labels for readability; the implemented enums use UPPERCASE labels (`CUSTOMER`, `ADMIN`) and later enums should follow that.
 
 ## 1. Enums

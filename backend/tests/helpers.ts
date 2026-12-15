@@ -6,7 +6,7 @@ import type { AuthIdentity, AuthProvider, AuthSession } from '../src/integration
 import { AppError, Errors } from '../src/lib/errors';
 import { createLogger } from '../src/lib/logger';
 import type {
-  ListingRecord,
+  ListingDetailRecord,
   MarketplacePage,
   MarketplaceRepository,
 } from '../src/modules/marketplace/marketplace.repository';
@@ -159,7 +159,7 @@ export class InMemoryProfiles implements ProfileRepository {
 }
 
 export class InMemoryMarketplace implements MarketplaceRepository {
-  rows: ListingRecord[] = [];
+  rows: ListingDetailRecord[] = [];
 
   async findPublished(query: MarketplaceQueryInput): Promise<MarketplacePage> {
     let items = this.rows.filter((row) => {

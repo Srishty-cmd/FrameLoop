@@ -21,6 +21,12 @@ Delivered: reusable authenticated customer layout, desktop navigation rail and m
 
 Intentionally pending: listing creation/moderation, image uploads, wishlist persistence, buy/exchange/donation workflows, prescription matching, AI listing assistance, notifications, messaging, and dashboard redesign. The migration is committed but is not applied automatically to any database.
 
+## Phase 2B — Product details — IMPLEMENTED
+
+Delivered: dynamic `/marketplace/[id]` detail retrieval, browse-state return navigation, responsive gallery and enlarged viewer, declared pricing/specifications/disclosures, public seller summary, seller-declared Rx summary and full safe view, native/copy sharing, scoped transaction controls, loading/not-found/network/missing-image states, and viewport/API coverage.
+
+Intentionally pending: wishlist/report persistence, listing-owner management, transactions/payments, prescription matching, physical lens verification, private document access, passports, related products, and production seed data. The additive migration is committed but is not applied automatically.
+
 ## Phase 1 — Foundation (Days 1–3) — IMPLEMENTED
 
 Phase 1 originally shipped with neutral placeholder UI while branding was pending (see DESIGN_SYSTEM.md).
