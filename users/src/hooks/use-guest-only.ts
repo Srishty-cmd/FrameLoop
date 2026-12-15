@@ -7,7 +7,7 @@ export function useGuestOnly() {
   const { status } = useAuth();
   const router = useRouter();
   useEffect(() => {
-    if (status === 'authenticated') router.replace('/dashboard');
+    if (status === 'authenticated') router.replace('/marketplace');
   }, [router, status]);
   return status === 'guest';
 }

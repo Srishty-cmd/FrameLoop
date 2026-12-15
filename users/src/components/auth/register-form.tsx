@@ -39,7 +39,7 @@ export function RegisterForm() {
         password,
       });
       if (res.emailConfirmationRequired) router.replace(`/verify-email?email=${encodeURIComponent(String(d.get('email')))}`);
-      else router.replace('/dashboard');
+      else router.replace('/marketplace');
     } catch (err) {
       setError(err instanceof ApiError ? err : 'Something went wrong');
     } finally {

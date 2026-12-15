@@ -78,7 +78,7 @@ export function CustomerLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
-function isActive(pathname: string, href: string) { return pathname === href || (href !== '/dashboard' && pathname.startsWith(`${href}/`)); }
+function isActive(pathname: string, href: string) { return pathname === href || pathname.startsWith(`${href}/`); }
 function RailItem({ item, pathname }: { item: CustomerNavigationItem; pathname: string }) {
   const active = isActive(pathname, item.href);
   return <Link href={item.href} title={item.label} aria-label={item.label} aria-current={active ? 'page' : undefined} className={cn('grid size-11 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-white', active && 'bg-white text-black hover:bg-white hover:text-black')}><item.icon size={19} strokeWidth={1.8}/></Link>;

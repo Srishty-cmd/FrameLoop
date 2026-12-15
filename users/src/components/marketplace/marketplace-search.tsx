@@ -1,5 +1,5 @@
 'use client';
-import { ScanSearch, Search, X } from 'lucide-react';
+import { Search, Sparkles, X } from 'lucide-react';
 import Link from 'next/link';
 
 export function MarketplaceSearch({ value, onChange, pending }: { value: string; onChange: (value: string) => void; pending: boolean }) {
@@ -11,7 +11,7 @@ export function MarketplaceSearch({ value, onChange, pending }: { value: string;
       {!pending && value && <button type="button" onClick={() => onChange('')} className="mr-2 grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-white" aria-label="Clear search"><X size={16}/></button>}
     </label>
     <Link href="/prescription-match" className="flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-surface px-5 text-sm font-medium hover:border-muted-foreground">
-      <ScanSearch size={17}/> Prescription Match <span className="rounded-md border border-border px-1.5 py-0.5 text-[0.6rem] font-bold">AI</span>
+      <Sparkles size={17}/> Prescription Match AI
     </Link>
   </div>;
 }

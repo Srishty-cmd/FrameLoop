@@ -56,7 +56,7 @@ function Pagination({ page, totalPages, onPage }: { page: number; totalPages: nu
 
 function readParams(input: URLSearchParams): MarketplaceParams {
   const category = input.get('category'); const sort = input.get('sort'); const condition = input.get('condition'); const mode = input.get('mode');
-  const number = (key: string) => { const value = Number(input.get(key)); return Number.isInteger(value) && value >= 0 ? value : undefined; };
+  const number = (key: string) => { const raw = input.get(key); if (raw === null || raw.trim() === '') return undefined; const value = Number(raw); return Number.isInteger(value) && value >= 0 ? value : undefined; };
   const text = (key: string) => input.get(key)?.slice(0, 120) || undefined;
   const q = text('q');
   return { q, category: categories.includes(category as MarketplaceCategory) ? category as MarketplaceCategory : undefined, brand: text('brand'), condition: conditions.includes(condition as ListingCondition) ? condition as ListingCondition : undefined, frameShape: text('frameShape'), frameSize: text('frameSize'), lensType: text('lensType'), mode: modes.includes(mode as ListingMode) ? mode as ListingMode : undefined, minPrice: number('minPrice'), maxPrice: number('maxPrice'), sort: sorts.includes(sort as MarketplaceSort) && (sort !== 'relevance' || q) ? sort as MarketplaceSort : 'latest', page: Math.max(1, number('page') ?? 1) };

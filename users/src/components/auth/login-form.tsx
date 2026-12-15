@@ -12,7 +12,7 @@ import { useGuestOnly } from '@/hooks/use-guest-only';
 
 /** Only same-site relative paths are allowed as a post-login redirect (prevents open-redirect abuse). */
 function safeNext(value: string | null): string {
-  return value && value.startsWith('/') && !value.startsWith('//') ? value : '/dashboard';
+  return value && value.startsWith('/') && !value.startsWith('//') ? value : '/marketplace';
 }
 
 export function LoginForm() {

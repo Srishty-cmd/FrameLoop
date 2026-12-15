@@ -2,7 +2,6 @@ import {
   ArrowLeftRight,
   HandHeart,
   Heart,
-  House,
   MessageCircle,
   Package,
   Settings,
@@ -19,7 +18,6 @@ export interface CustomerNavigationItem {
 }
 
 export const customerNavigation: CustomerNavigationItem[] = [
-  { href: '/dashboard', label: 'Home', icon: House },
   { href: '/marketplace', label: 'Marketplace', icon: ShoppingBag },
   { href: '/sell', label: 'Sell', icon: Tag },
   { href: '/exchange', label: 'Exchange', icon: ArrowLeftRight },
